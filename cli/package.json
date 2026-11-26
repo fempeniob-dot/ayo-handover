@@ -1,0 +1,11 @@
+{
+  "name": "ayo-vitals",
+  "version": "0.1.0",
+  "description": "Pull daily smartwatch readings (Huawei Health Kit) into an AYO vitals file",
+  "type": "module",
+  "bin": { "ayo-vitals": "./ayo-vitals.mjs" },
+  "engines": { "node": ">=18" },
+  "scripts": { "test": "node test.mjs" },
+  "license": "UNLICENSED",
+  "private": true
+}

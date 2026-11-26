@@ -1,0 +1,21 @@
+import { createRequire } from 'module'; import path from 'path'; import fs from 'fs'; import { fileURLToPath } from 'url';
+const require = createRequire(import.meta.url); const { chromium } = require('playwright');
+const here = path.dirname(fileURLToPath(import.meta.url)); const shots = path.join(here, 'shots'); const brand = path.join(here, '../brand');
+const b = await chromium.launch(); const page = await (await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 })).newPage();
+const errs = []; page.on('pageerror', e => errs.push(e.message));
+await page.goto('file://' + path.join(here, '../app/ayo-app.html')); await page.waitForTimeout(1500);
+await page.screenshot({ path: path.join(shots, 'splash_live.png') });
+await page.click('.splash .skip'); await page.waitForTimeout(500);
+await page.screenshot({ path: path.join(shots, 'login.png') });
+await page.click('button:has-text("Sign in")'); await page.waitForTimeout(400);
+await page.evaluate("go('p_care')"); await page.waitForTimeout(200); await page.click('.thumb >> nth=2'); await page.waitForTimeout(1500);
+await page.screenshot({ path: path.join(shots, 'p_exercise.png') });
+const svgs = await page.evaluate(() => {
+  const strip = s => s.replace(/ style="[^"]*"/, '').replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ').replace(/width="\d+" height="\d+"/, 'width="564" height="238"').replace(/wm[a-z0-9]{6}/g, 'notch');
+  const white = strip(wordmark(238, '#FFFFFF')), red = strip(wordmark(238, '#E8434F'));
+  const inner = white.replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '');
+  const icon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="AYO"><defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6AAAF"/><stop offset=".2" stop-color="#EF7782"/><stop offset=".36" stop-color="#EA4E61"/><stop offset=".5" stop-color="#EB4B5A"/><stop offset=".66" stop-color="#EE464F"/><stop offset=".82" stop-color="#DC4053"/><stop offset="1" stop-color="#C13758"/></linearGradient></defs><rect width="512" height="512" fill="url(#bg)"/><svg x="106" y="186" width="300" height="127" viewBox="15 27 282 119">${inner}</svg></svg>`;
+  return { white, red, icon };
+});
+fs.writeFileSync(path.join(brand, 'ayo-logo-white.svg'), svgs.white); fs.writeFileSync(path.join(brand, 'ayo-logo-red.svg'), svgs.red); fs.writeFileSync(path.join(brand, 'ayo-app-icon.svg'), svgs.icon);
+await b.close(); console.log(errs.join('\n') || 'NO ERRORS');
