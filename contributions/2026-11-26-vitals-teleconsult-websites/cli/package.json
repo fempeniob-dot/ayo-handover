@@ -1,0 +1,12 @@
+{
+  "name": "ayo-vitals",
+  "version": "1.0.0",
+  "description": "Makes readings files (ayo-vitals/1) for the AYO home rehab app from Huawei Health, export files, Bluetooth devices or demo data.",
+  "type": "module",
+  "bin": { "ayo-vitals": "bin/ayo-vitals.js" },
+  "engines": { "node": ">=18.17" },
+  "scripts": { "test": "node --test test/*.test.js" },
+  "optionalDependencies": { "@abandonware/noble": "1.9.2-26" },
+  "private": true,
+  "license": "UNLICENSED"
+}
