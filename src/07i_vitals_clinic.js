@@ -33,9 +33,9 @@ function aiCard(a) {
 function readingsTable(pid) {
   const list = readingsOf(pid, 30).reverse();
   if (!list.length) return empty('heart-pulse', 'No readings yet', 'Readings from home or from visits appear here.');
-  const src = r => r.source === 'bluetooth' ? `Bluetooth${r.device ? ' · ' + esc(r.device) : ''}` : r.source === 'wearable' ? 'Wearable' : 'Typed in';
-  return `<div class="table-wrap"><table class="tbl"><thead><tr><th>When</th><th>Context</th><th>BP</th><th>HR</th><th>SpO2</th><th>Temp</th><th>Weight</th><th>Source</th><th>Entered by</th><th>Result</th></tr></thead><tbody>
-    ${list.map(r => { const lvl = effectiveLevel(r); return `<tr class="static"><td class="num">${fmtStamp(r.at)}</td><td>${esc((CONTEXTS.find(c => c[0] === r.context) || [, '–'])[1])}${r.recheckOf ? ' <span class="badge b-grey nodot">Re-check</span>' : ''}</td><td class="num">${fmtBP(r) || '–'}</td><td class="num">${r.hr ?? '–'}</td><td class="num">${r.spo2 != null ? r.spo2 + '%' : '–'}</td><td class="num">${r.tempC ?? '–'}</td><td class="num">${r.weightKg ?? '–'}</td><td>${src(r)}</td><td>${esc(nameOf(r.by))}</td><td>${badge(lvl === 'recheck' ? 'Re-check' : LEVEL_LABEL[lvl], lvl === 'recheck' ? 'b-amber' : LEVEL_TONE[lvl])}</td></tr>`; }).join('')}
+  const src = r => r.source === 'bluetooth' ? `Bluetooth${r.device ? ' · ' + esc(r.device) : ''}` : r.source === 'wearable' ? 'Wearable' : r.imported ? `Imported file${r.device ? ' · ' + esc(r.device) : ''}` : 'Typed in';
+  return `<div class="table-wrap"><table class="tbl"><thead><tr><th>When</th><th>Context</th><th>BP</th><th>HR</th><th>SpO2</th><th>RR</th><th>Temp</th><th>Weight</th><th>Source</th><th>Entered by</th><th>Result</th></tr></thead><tbody>
+    ${list.map(r => { const lvl = effectiveLevel(r); return `<tr class="static"><td class="num">${fmtStamp(r.at)}</td><td>${esc((CONTEXTS.find(c => c[0] === r.context) || [, '–'])[1])}${r.recheckOf ? ' <span class="badge b-grey nodot">Re-check</span>' : ''}</td><td class="num">${fmtBP(r) || '–'}</td><td class="num">${r.hr ?? '–'}</td><td class="num">${r.spo2 != null ? r.spo2 + '%' : '–'}</td><td class="num">${r.rr ?? '–'}</td><td class="num">${r.tempC ?? '–'}</td><td class="num">${r.weightKg ?? '–'}</td><td>${src(r)}</td><td>${esc(nameOf(r.by))}</td><td>${badge(lvl === 'recheck' ? 'Re-check' : LEVEL_LABEL[lvl], lvl === 'recheck' ? 'b-amber' : LEVEL_TONE[lvl])}</td></tr>`; }).join('')}
   </tbody></table></div>`;
 }
 function limitsForm(pid) {
@@ -56,7 +56,7 @@ function vitalsPanel(pid) {
     <section class="card"><div class="section-head" style="padding:16px 16px 4px"><h2 class="h3">Alerts</h2><span class="small muted">${open.length} open</span></div>
       ${open.length || recent.length ? `<div>${open.map(a => alertCard(a)).join('')}${recent.map(a => alertCard(a)).join('')}</div>` : `<div style="padding:0 16px 16px">${empty('circle-check', 'No alerts in the last 14 days', 'Readings outside this patient’s limits appear here.')}</div>`}</section>
     <section class="card pad stack"><div class="section-head"><h2 class="h3">Trends</h2><div class="seg-ctl" role="group" aria-label="Period">${[[14, '14 days'], [30, '30 days']].map(([k, l]) => `<button data-a="vcRange" data-k="${k}" aria-pressed="${days === k}">${l}</button>`).join('')}</div></div>
-      ${vitalsCharts(pid, days, true).replace('class="vcharts"', 'class="vcharts two"')}<p class="small muted">Home readings are entered by the patient or family, or read from a Bluetooth device; visit readings are measured by the therapist. Highest blood pressure and heart rate, and lowest oxygen, are plotted for each day.</p></section>
+      ${vitalsCharts(pid, days, true).replace('class="vcharts"', 'class="vcharts two"')}<p class="small muted">Home readings are entered by the patient or family, or read from a Bluetooth device; visit readings are measured by the therapist. Highest blood pressure, heart rate and breathing rate, and lowest oxygen, are plotted for each day.</p></section>
     <section class="card"><div class="section-head" style="padding:16px 16px 4px"><h2 class="h3">Readings, last 30 days</h2></div>${readingsTable(pid)}</section>
     <section class="card pad stack"><div class="section-head"><h2 class="h3">Alert limits</h2></div>${limitsForm(pid)}</section>`;
 }
@@ -65,7 +65,7 @@ F.vLimits = f => {
   const pid = f.dataset.pid; if (!canSeeVitals(S.user, pid)) return;
   const fd = validate(f); if (!fd) return; const L = {};
   Object.keys(DEFAULT_LIMITS).forEach(k => { const v = Number(fd.get(k)); if (isFinite(v)) L[k] = v; });
-  if (L.bpHoldSys <= L.bpWatchSys || L.bpHoldDia <= L.bpWatchDia || L.hrUrgentHi <= L.hrWatchHi || L.hrUrgentLo >= L.hrWatchLo || L.spo2Urgent >= L.spo2Watch || L.tempUrgent <= L.tempWatch) { toast('Each urgent or hold limit must be further from normal than its watch limit.', 'err'); return; }
+  if (L.bpHoldSys <= L.bpWatchSys || L.bpHoldDia <= L.bpWatchDia || L.hrUrgentHi <= L.hrWatchHi || L.hrUrgentLo >= L.hrWatchLo || L.spo2Urgent >= L.spo2Watch || L.tempUrgent <= L.tempWatch || L.rrUrgentHi <= L.rrWatchHi || L.rrUrgentLo >= L.rrWatchLo) { toast('Each urgent or hold limit must be further from normal than its watch limit.', 'err'); return; }
   DB.vitalLimits[pid] = Object.fromEntries(Object.entries(L).filter(([k, v]) => v !== DEFAULT_LIMITS[k]));
   audit('Changed vital sign limits', pid); logEvent(pid, 'vitals', `${nameOf(S.user.id)} changed the alert limits`, ['provider', 'physician'], 'sliders-horizontal', 'blue'); saveDB(); render(); toast('Limits saved');
 };
@@ -112,18 +112,18 @@ WS_TABS.splice(1, 0, ['vitals', 'Vitals']);
   const html = r(p); if (accessLevel(S.user, p.id) !== 'full') return html;
   const draft = p.tab ? DB.notes.find(n => n.id === p.tab && n.authorId === S.user.id && n.status === 'draft') : null;
   const home = todayReadings(p.id).filter(x => !x.byClinician && user(x.by)?.role === 'patient').pop();
-  const v = (draft && draft.vitals) || (home ? { sys: home.sys, dia: home.dia, hr: home.hr, spo2: home.spo2, tempC: home.tempC } : {});
+  const v = (draft && draft.vitals) || (home ? { sys: home.sys, dia: home.dia, hr: home.hr, spo2: home.spo2, rr: home.rr, tempC: home.tempC } : {});
   const gate = exerciseGate(p.id), L = limitsOf(p.id);
   const sec = `<section class="card pad stack" id="pre-vitals"><div class="section-head"><h2 class="h3">Pre-session vitals</h2>${home && !(draft && draft.vitals) ? badge('Prefilled from home reading', 'b-blue') : ''}</div>
     ${gate.state === 'locked' ? `<div class="callout red">${ic('octagon-pause')}<span class="txt">Today’s home reading was above the ${LEVEL_LABEL[gate.alert.level].toLowerCase()} limit. Re-measure now; do not start exercise if blood pressure is still above ${L.bpHoldSys}/${L.bpHoldDia}.</span></div>` : ''}
-    <div class="grid3">${field({ name: 'vt_sys', label: 'BP systolic (mmHg)', type: 'number', value: v.sys ?? '', attrs: 'min="60" max="260" inputmode="numeric"' })}${field({ name: 'vt_dia', label: 'BP diastolic (mmHg)', type: 'number', value: v.dia ?? '', attrs: 'min="30" max="160" inputmode="numeric"' })}${field({ name: 'vt_hr', label: 'Heart rate (bpm)', type: 'number', value: v.hr ?? '', attrs: 'min="25" max="250" inputmode="numeric"' })}${field({ name: 'vt_spo2', label: 'SpO2 (%)', type: 'number', value: v.spo2 ?? '', attrs: 'min="50" max="100" inputmode="numeric"' })}${field({ name: 'vt_tempC', label: 'Temperature (°C)', type: 'number', value: v.tempC ?? '', attrs: 'min="33" max="43" step="0.1" inputmode="decimal"' })}</div>
+    <div class="grid3">${field({ name: 'vt_sys', label: 'BP systolic (mmHg)', type: 'number', value: v.sys ?? '', attrs: 'min="60" max="260" inputmode="numeric"' })}${field({ name: 'vt_dia', label: 'BP diastolic (mmHg)', type: 'number', value: v.dia ?? '', attrs: 'min="30" max="160" inputmode="numeric"' })}${field({ name: 'vt_hr', label: 'Heart rate (bpm)', type: 'number', value: v.hr ?? '', attrs: 'min="25" max="250" inputmode="numeric"' })}${field({ name: 'vt_spo2', label: 'SpO2 (%)', type: 'number', value: v.spo2 ?? '', attrs: 'min="50" max="100" inputmode="numeric"' })}${field({ name: 'vt_rr', label: 'Respiratory rate (/min)', type: 'number', value: v.rr ?? '', attrs: 'min="4" max="60" inputmode="numeric"' })}${field({ name: 'vt_tempC', label: 'Temperature (°C)', type: 'number', value: v.tempC ?? '', attrs: 'min="33" max="43" step="0.1" inputmode="decimal"' })}</div>
     <p class="small muted">${home ? `From the patient’s home reading at ${fmtTime(home.at)} (${esc(nameOf(home.by))}, patient-entered). Re-measure and update before exercise.` : 'No home reading today. Measure before exercise.'} Saved with the note and added to the vitals record when you sign.</p></section>`;
   const marker = '<section class="card pad stack"><div class="note-block"><span class="letter">S</span>';
   return html.replace(marker, sec + marker);
 }; }
 { const c0 = collectNote; collectNote = function (f) {
   const res = c0(f), v = {};
-  [['sys', 'vt_sys'], ['dia', 'vt_dia'], ['hr', 'vt_hr'], ['spo2', 'vt_spo2'], ['tempC', 'vt_tempC']].forEach(([k, n]) => { const el = f.elements[n]; if (el && el.value !== '' && isFinite(Number(el.value))) v[k] = k === 'tempC' ? Math.round(Number(el.value) * 10) / 10 : Math.round(Number(el.value)); });
+  [['sys', 'vt_sys'], ['dia', 'vt_dia'], ['hr', 'vt_hr'], ['spo2', 'vt_spo2'], ['rr', 'vt_rr'], ['tempC', 'vt_tempC']].forEach(([k, n]) => { const el = f.elements[n]; if (el && el.value !== '' && isFinite(Number(el.value))) v[k] = k === 'tempC' ? Math.round(Number(el.value) * 10) / 10 : Math.round(Number(el.value)); });
   if (Object.keys(v).length) res.data.vitals = v; return res;
 }; }
 { const s0 = finalizeSign; finalizeSign = function (ps, signedAt) {

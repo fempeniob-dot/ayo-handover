@@ -10,14 +10,16 @@ const LEVELS = ['ok', 'watch', 'hold', 'urgent'];
 const LEVEL_LABEL = { ok: 'Normal', watch: 'Watch', hold: 'Hold', urgent: 'Urgent' };
 const LEVEL_TONE = { ok: 'b-green', watch: 'b-amber', hold: 'b-red', urgent: 'b-red' };
 const CONTEXTS = [['pre-exercise', 'Before exercise'], ['post-exercise', 'After exercise'], ['morning', 'Morning'], ['other', 'Other']];
-const DEFAULT_LIMITS = { bpWatchSys: 160, bpWatchDia: 95, bpHoldSys: 180, bpHoldDia: 100, bpLowSys: 90, bpLowDia: 60, hrWatchHi: 110, hrUrgentHi: 130, hrWatchLo: 55, hrUrgentLo: 45, spo2Watch: 94, spo2Urgent: 90, tempWatch: 37.5, tempUrgent: 38.5 };
+const DEFAULT_LIMITS = { bpWatchSys: 160, bpWatchDia: 95, bpHoldSys: 180, bpHoldDia: 100, bpLowSys: 90, bpLowDia: 60, hrWatchHi: 110, hrUrgentHi: 130, hrWatchLo: 55, hrUrgentLo: 45, spo2Watch: 94, spo2Urgent: 90, tempWatch: 37.5, tempUrgent: 38.5, rrWatchHi: 24, rrUrgentHi: 30, rrWatchLo: 10, rrUrgentLo: 8 };
+/* Respiration limits are proposed adult defaults for review by AYO's clinical lead before launch. */
 const LIMIT_FIELDS = [
   ['Blood pressure', [['bpWatchSys', 'Watch above, systolic'], ['bpWatchDia', 'Watch above, diastolic'], ['bpHoldSys', 'Hold above, systolic'], ['bpHoldDia', 'Hold above, diastolic'], ['bpLowSys', 'Watch below, systolic'], ['bpLowDia', 'Watch below, diastolic']]],
   ['Resting heart rate', [['hrWatchHi', 'Watch above'], ['hrUrgentHi', 'Urgent above'], ['hrWatchLo', 'Watch below'], ['hrUrgentLo', 'Urgent below']]],
   ['Oxygen (SpO2)', [['spo2Watch', 'Watch below'], ['spo2Urgent', 'Urgent below']]],
-  ['Temperature', [['tempWatch', 'Watch at or above'], ['tempUrgent', 'Urgent at or above']]]
+  ['Temperature', [['tempWatch', 'Watch at or above'], ['tempUrgent', 'Urgent at or above']]],
+  ['Breathing rate (breaths/min)', [['rrWatchHi', 'Watch above'], ['rrUrgentHi', 'Urgent above'], ['rrWatchLo', 'Watch below'], ['rrUrgentLo', 'Urgent below']]]
 ];
-const VRANGE = { sys: [60, 260], dia: [30, 160], hr: [25, 250], spo2: [50, 100], tempC: [33, 43], weightKg: [20, 300] };
+const VRANGE = { sys: [60, 260], dia: [30, 160], hr: [25, 250], spo2: [50, 100], rr: [4, 60], tempC: [33, 43], weightKg: [20, 300] };
 /* Red-flag symptoms. "urgent" ones are 911 signs whatever the numbers; "up" ones raise the level by one. */
 const SYMPTOMS = [['chest', 'Chest pain or pressure', 'urgent'], ['breath', 'Trouble breathing', 'urgent'], ['weak', 'New weakness, numbness or trouble speaking', 'urgent'], ['headache', 'Severe headache', 'up'], ['dizzy', 'Dizziness or feeling faint', 'up'], ['vision', 'Blurred vision', 'up']];
 const RECHECK_MIN = 5, RECHECK_DEADLINE_MIN = 15, AYO_ESCALATE_MIN = 30;
@@ -47,6 +49,10 @@ function classifyValues(r, L) {
     else if (r.hr > L.hrWatchHi) add('hr', 'watch', 'hrHigh', L.hrWatchHi); else if (r.hr < L.hrWatchLo) add('hr', 'watch', 'hrLow', L.hrWatchLo);
   }
   if (r.spo2 != null) { if (r.spo2 < L.spo2Urgent) add('spo2', 'urgent', 'spo2Low', L.spo2Urgent); else if (r.spo2 < L.spo2Watch) add('spo2', 'watch', 'spo2Low', L.spo2Watch); }
+  if (r.rr != null) {
+    if (r.rr > L.rrUrgentHi) add('rr', 'urgent', 'rrHigh', L.rrUrgentHi); else if (r.rr < L.rrUrgentLo) add('rr', 'urgent', 'rrLow', L.rrUrgentLo);
+    else if (r.rr > L.rrWatchHi) add('rr', 'watch', 'rrHigh', L.rrWatchHi); else if (r.rr < L.rrWatchLo) add('rr', 'watch', 'rrLow', L.rrWatchLo);
+  }
   if (r.tempC != null) { if (r.tempC >= L.tempUrgent) add('tempC', 'urgent', 'tempHigh', L.tempUrgent); else if (r.tempC >= L.tempWatch) add('tempC', 'watch', 'tempHigh', L.tempWatch); }
   return { level: maxLevel('ok', ...out.map(x => x.level)), reasons: out };
 }
@@ -63,15 +69,15 @@ function needsRecheck(c) { return lvlN(c.level) >= 2 && !c.redFlag; }
 
 const fmtBP = r => r.sys != null && r.dia != null ? `${r.sys}/${r.dia}` : r.sys != null ? `${r.sys}/–` : '';
 function valuesText(r) {
-  return [fmtBP(r) && `BP ${fmtBP(r)}`, r.hr != null && `HR ${r.hr}`, r.spo2 != null && `SpO2 ${r.spo2}%`, r.tempC != null && `${r.tempC} °C`, r.weightKg != null && `${r.weightKg} kg`].filter(Boolean).join(' · ');
+  return [fmtBP(r) && `BP ${fmtBP(r)}`, r.hr != null && `HR ${r.hr}`, r.spo2 != null && `SpO2 ${r.spo2}%`, r.rr != null && `RR ${r.rr}/min`, r.tempC != null && `${r.tempC} °C`, r.weightKg != null && `${r.weightKg} kg`].filter(Boolean).join(' · ');
 }
 /* Clinician wording for one reason */
 function reasonText(x, r) {
   const m = { bpHold: `Blood pressure ${fmtBP(r)} above the hold limit ${x.lim}`, bpHigh: `Blood pressure ${fmtBP(r)} above ${x.lim}`, bpLow: `Blood pressure ${fmtBP(r)} below ${x.lim}`,
-    hrHigh: `Heart rate ${r.hr} above ${x.lim}`, hrLow: `Heart rate ${r.hr} below ${x.lim}`, spo2Low: `Oxygen ${r.spo2}% below ${x.lim}%`, tempHigh: `Temperature ${r.tempC} °C at or above ${x.lim} °C` };
+    hrHigh: `Heart rate ${r.hr} above ${x.lim}`, hrLow: `Heart rate ${r.hr} below ${x.lim}`, spo2Low: `Oxygen ${r.spo2}% below ${x.lim}%`, rrHigh: `Breathing rate ${r.rr}/min above ${x.lim}`, rrLow: `Breathing rate ${r.rr}/min below ${x.lim}`, tempHigh: `Temperature ${r.tempC} °C at or above ${x.lim} °C` };
   return m[x.code] || x.code;
 }
-const SHORT_REASON = { bpHold: 'blood pressure above the hold limit', bpHigh: 'blood pressure high', bpLow: 'blood pressure low', hrHigh: 'heart rate high', hrLow: 'heart rate low', spo2Low: 'oxygen low', tempHigh: 'temperature high' };
+const SHORT_REASON = { bpHold: 'blood pressure above the hold limit', bpHigh: 'blood pressure high', bpLow: 'blood pressure low', hrHigh: 'heart rate high', hrLow: 'heart rate low', spo2Low: 'oxygen low', rrHigh: 'breathing fast', rrLow: 'breathing slow', tempHigh: 'temperature high' };
 /* Patient wording: plain language, no numbers beyond what they typed */
 function patientResult(level) {
   return {
@@ -90,12 +96,12 @@ function seedVitals(db) {
   // Ramon: controlled hypertension, steady readings, weight once a week
   for (let d = 14; d >= 1; d--) {
     const w = (d * 7) % 5;
-    R('p1', d % 4 === 0 ? 'u_fam1' : 'u_pat1', at(d, 7, 20 + w), { sys: 126 + w * 2 + (d % 3), dia: 78 + w, hr: 68 + (d % 5), spo2: 97 + (d % 2), weightKg: d % 7 === 0 ? 78.4 - (14 - d) * 0.05 : null, meds: 'yes', source: d % 3 === 0 ? 'bluetooth' : 'manual', device: d % 3 === 0 ? 'Omron BP7150 (demo)' : undefined });
+    R('p1', d % 4 === 0 ? 'u_fam1' : 'u_pat1', at(d, 7, 20 + w), { sys: 126 + w * 2 + (d % 3), dia: 78 + w, hr: 68 + (d % 5), spo2: 97 + (d % 2), rr: 15 + (d % 3), weightKg: d % 7 === 0 ? 78.4 - (14 - d) * 0.05 : null, meds: 'yes', source: d % 3 === 0 ? 'bluetooth' : 'manual', device: d % 3 === 0 ? 'Omron BP7150 (demo)' : undefined });
   }
   // Lourdes: post-stroke, BP precaution. Mostly 130s-150s before exercise, one hold episode 4 days ago, a watch reading yesterday.
   for (let d = 14; d >= 1; d--) {
     if (d === 4) continue;
-    R('p2', 'u_pat2', at(d, 8, 5 + (d % 4) * 5), { context: 'pre-exercise', sys: 134 + ((d * 5) % 14), dia: 82 + (d % 6), hr: 72 + (d % 7), spo2: 96 + (d % 3 === 0 ? 0 : 1), meds: 'yes' });
+    R('p2', 'u_pat2', at(d, 8, 5 + (d % 4) * 5), { context: 'pre-exercise', sys: 134 + ((d * 5) % 14), dia: 82 + (d % 6), hr: 72 + (d % 7), spo2: 96 + (d % 3 === 0 ? 0 : 1), rr: 16 + (d % 4), meds: 'yes' });
   }
   const y = vit.find(r => r.patientId === 'p2' && sameDay(r.at, at(1, 8))); Object.assign(y, { sys: 164, dia: 96 });
   alerts.push({ id: uid('al'), patientId: 'p2', readingId: y.id, at: y.at, level: 'watch', status: 'acked', reasons: classifyValues(y, DEFAULT_LIMITS).reasons, notified: [{ to: 'u_pt1', at: y.at }, { to: 'u_doc2', at: y.at }], ackBy: 'u_pt1', ackAt: at(1, 9, 40), outcome: 'Reviewed. Rechecked by phone at 9:30 (148/90). Will review medicines with Dr. Go at Thursday visit.', demo: true });

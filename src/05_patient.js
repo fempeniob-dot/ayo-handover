@@ -240,13 +240,13 @@ F.resched = f => {
 };
 
 /* ─── My Care: exercises, weekly summary, plan, progress ─── */
-const DEMO_POSE = { sts: 'MID', squat: 'SQUAT', march: 'MARCH', reach: 'REACH', heel: 'LIE_HEEL', slr: 'LIE_SLR1', bridge: 'LIE_BR1' };
+const DEMO_POSE = { sts: 'MID', squat: 'SQUAT', march: 'MARCH', reach: 'REACH', heel: 'LIE_HEEL', slr: 'LIE_SLR1', bridge: 'LIE_BR1', quad: 'LIE_QUAD', ptilt: 'LIE_PT1', ankle: 'LIE_ANK1', tandem: 'TANDEM', pend: 'PEND_B', kext: 'KEXT', heelr: 'RISE', smarch: 'SMARCH', wpu: 'WPU1' };
 /* Small still of the AYO figure in the exercise's key pose */
 function exThumb(ex) {
   if (!ex.demo) return ic('dumbbell');
-  const id = 'th-' + ex.id + '-' + Math.random().toString(36).slice(2, 6), lying = ['heel', 'slr', 'bridge'].includes(ex.demo);
+  const id = 'th-' + ex.id + '-' + Math.random().toString(36).slice(2, 6), lying = ['heel', 'slr', 'bridge', 'quad', 'ptilt', 'ankle'].includes(ex.demo);
   onNext(() => setPose(document.getElementById(id), POSE[DEMO_POSE[ex.demo]]));
-  return figureMarkup(id, { chair: ex.demo === 'sts', shadow: false, label: ex.name, vb: lying ? '84 112 172 72' : '96 14 128 186' });
+  return figureMarkup(id, { chair: CHAIR_DEMOS.includes(ex.demo), wall: ex.demo === 'wpu', table: ex.demo === 'pend', shadow: false, label: ex.name, vb: lying ? '84 112 172 72' : ['pend', 'wpu'].includes(ex.demo) ? '130 14 150 186' : '96 14 128 186' });
 }
 function weekSummary(pid) {
   const adh = adherence(pid), full = adh.days.filter(d => d.c >= d.n).length;

@@ -21,7 +21,7 @@ async function open(opts = PHONE, init) {
   // Lourdes with a clean day: no readings or alerts today
   const cleanToday = () => ev("(() => { const now = new Date().toISOString(); DB.vitals = DB.vitals.filter(r => !(r.patientId === 'p2' && sameDay(r.at, now))); DB.alerts = DB.alerts.filter(a => !(a.patientId === 'p2' && sameDay(a.at, now))); saveDB(); render(); })()");
   const enter = async (vals, sel = '#vitals-card form') => {
-    for (const [k, v] of Object.entries(vals)) { if (k === 'symptoms') { for (const s of v) await page.check(`${sel} input[name=symptoms][value=${s}]`, { force: true }); continue; }
+    for (const [k, v] of Object.entries(vals)) { if (k === 'symptoms') { for (const s of v) await page.locator(`${sel} label.chip:has(input[name=symptoms][value=${s}])`).click(); continue; }
       if (['tempC', 'weightKg'].includes(k)) await page.evaluate(s => { const d = document.querySelector(s + ' details:not(.vtip)'); if (d) d.open = true; }, sel);
       await page.fill(`${sel} input[name=${k}]`, String(v)); }
     await page.click(`${sel} button:not([type=button])`); await w(300);

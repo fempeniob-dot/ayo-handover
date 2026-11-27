@@ -67,6 +67,13 @@ Source: `docs/AYO_master_prompt_and_strategy_transcript.md`.
 |---|---|---|
 | 6.1 | Make the codebase and knowledge base downloadable for another agent; exhaustive handover from marketing to product specs, pain points, reasons for building. | This package. |
 
+## Phase 7. GitHub consolidation and Release 4 integration
+
+| # | Owner request | Outcome / decision |
+|---|---|---|
+| 7.1 | Consolidate handover zip archives into a public GitHub repository (`fempeniob-dot/ayo-handover`). | Consolidated cleanly with zero secrets/PII; published `main`. |
+| 7.2 | Pull `session-2026-11-26-teleconsult-websites` and integrate all new features into `src/` and rebuild the app. | Integrated into `src/` (`DB_VERSION = 11`, extended boot check in `src/08_auth.js`): all 16 home exercises now animated (`ex13`–`ex16` added with wall/table props); breathing rate (`rr`) in vitals, watch charts, pre-session notes and limits; enhanced `ayo-vitals/1` file import (days + individual readings, deduped, <=2h escalation); modular `cli/` with 33 tests; `src/07k_teleconsult.js` (online consultations, care-team meetings, AI notetaker demo, e-prescriptions watermarked prototype-only, signed documents); `src/07l_websites.js` (practice website builder, Clinic white and AYO red templates, AYO certified MD/PT/OT badge, booking requests). |
+
 ---
 
 ## Standing decisions (keep unless the owner says otherwise)
@@ -99,9 +106,17 @@ Source: `docs/AYO_master_prompt_and_strategy_transcript.md`.
 - Patient and family screens in English, Bisaya and Tagalog (drafts pending review); clinician screens English.
 
 ### Vitals
-- Default limits: BP watch above 160/95 or below 90/60, hold above 180/100; HR watch above 110 or below 55, urgent above 130 or below 45; SpO2 watch below 94, urgent below 90; temperature watch at 37.5 °C, urgent at 38.5 °C. Editable per patient by clinicians.
+- Default limits: BP watch above 160/95 or below 90/60, hold above 180/100; HR watch above 110 or below 55, urgent above 130 or below 45; SpO2 watch below 94, urgent below 90; temperature watch at 37.5 °C, urgent at 38.5 °C; breathing rate watch above 24 or below 10 breaths/min, urgent above 30 or below 8 breaths/min (proposed adult defaults, pending clinical lead review). Editable per patient by clinicians.
 - Re-check after 5 minutes before alerting for hold or urgent without red-flag symptoms; 15-minute deadline.
 - Hold alerts escalate to the AYO team after 30 minutes unacknowledged. Urgent goes to everyone at once plus an SMS to the emergency contact (with consent).
+- Imported `ayo-vitals/1` individual readings within the last 2 hours follow the same alert/re-check rules; older readings are stored as history only and never page anyone.
+
+### Video consultations, AI notetaker, e-prescriptions and practice websites
+- Online consultations are free during the AYO pilot. Calls are kept in `DB.calls`, separate from home visits (`DB.appointments`).
+- AI notetaker is off by default and requires explicit patient consent (per consultation, or once in Profile for care-team meetings). Everyone in the call sees when it is on. "Draft note" leaves the clinical Assessment empty for the physician to write. Transcripts are deleted on note sign.
+- E-prescriptions require generic names (Generics Act), block controlled substances (`RX_BLOCK`), and stay watermarked "PROTOTYPE · NOT VALID FOR DISPENSING" until Philippine legal/pharmacy review.
+- Outside physicians see a patient's record only when shared by the patient, from booking until 14 days after the call (or via existing share consent for second-opinion care-team meetings). AYO network team sees call counts only.
+- Practice websites use two AYO templates (Clinic white and AYO red), enforce required sections, show the AYO certified MD/PT/OT badge, and keep booking requests scoped to `DB.sites`.
 
 ### Operations
 - Deploy only when the owner asks. Netlify target is ayo-health only. Never expose or commit tokens.

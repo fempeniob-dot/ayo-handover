@@ -257,10 +257,11 @@ VIEWS.t_referrals = { role: 'provider', render(p) {
   ${tab === 'available' ? (avail.length ? avail.map(card).join('') : `<div class="card">${empty('inbox', 'No referrals available right now', 'You’ll be notified when a physician verifies a new referral.')}</div>`)
     : `<section class="card"><div class="table-wrap"><table class="tbl"><thead><tr><th>Patient</th><th>Reason</th><th>Status</th><th>Referred by</th><th>Updated</th></tr></thead><tbody>${mine.map(r => { const pt = patient(r.patientId); return `<tr data-a="go" data-v="t_patient" data-id="${pt.id}" tabindex="0"><td><div class="who">${avatar(pt.name, 'sm')}<b style="font-weight:500">${esc(pt.name)}</b></div></td><td class="small">${esc(r.reason)}</td><td>${badge(r.status)}</td><td class="small">${esc(nameOf(r.physicianId))}</td><td class="small muted">${ago(r.updatedAt)}</td></tr>`; }).join('')}</tbody></table></div></section>`}`;
 } };
+const localYmd = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 MODALS.accept = m => {
   const r = DB.referrals.find(x => x.id === m.id); const d = new Date(); d.setDate(d.getDate() + 1);
   return { title: 'Accept referral', sub: 'Schedule the initial assessment. The patient confirms the visit in their app.',
-    body: `<form id="acf" class="stack" data-submit="accept" data-id="${r.id}" novalidate><div class="grid2">${field({ name: 'date', label: 'Assessment date', type: 'date', value: d.toISOString().slice(0, 10), required: true, attrs: `min="${new Date().toISOString().slice(0, 10)}"` })}${field({ name: 'time', label: 'Time', type: 'time', value: '09:00', required: true })}</div>
+    body: `<form id="acf" class="stack" data-submit="accept" data-id="${r.id}" novalidate><div class="grid2">${field({ name: 'date', label: 'Assessment date', type: 'date', value: localYmd(d), required: true, attrs: `min="${localYmd()}"` })}${field({ name: 'time', label: 'Time', type: 'time', value: '09:00', required: true })}</div>
       <label class="check"><input type="checkbox" name="cap" required><span class="small">I have capacity to take this patient and can travel to ${esc(patient(r.patientId).address.brgy)}.</span></label></form>`,
     foot: `<button class="btn" data-a="close">Cancel</button><button class="btn primary" type="submit" form="acf">${ic('check')}Accept and schedule</button>` };
 };
@@ -285,15 +286,15 @@ VIEWS.t_schedule = { role: 'provider', render(p) {
   const selDate = new Date(base); selDate.setDate(selDate.getDate() + sel);
   const list = myAppts().filter(a => sameDay(a.start, selDate.toISOString()));
   const resq = myAppts().filter(a => a.status === 'reschedule-requested');
-  return `<div class="page-head"><div><h1 class="h1">Schedule</h1><p class="sub">${fmtDate(selDate.toISOString(), { weekday: 'long', month: 'long', day: 'numeric' })}</p></div><button class="btn primary" data-a="modal" data-m="newAppt" data-date="${selDate.toISOString().slice(0, 10)}">${ic('plus')}Schedule visit</button></div>
+  return `<div class="page-head"><div><h1 class="h1">Schedule</h1><p class="sub">${fmtDate(selDate.toISOString(), { weekday: 'long', month: 'long', day: 'numeric' })}</p></div><button class="btn primary" data-a="modal" data-m="newAppt" data-date="${localYmd(selDate)}">${ic('plus')}Schedule visit</button></div>
   ${resq.length ? `<div class="callout blue">${ic('calendar-clock')}<span class="txt">${plural(resq.length, 'patient')} asked for a new time: ${resq.map(a => `<button class="btn ghost sm" data-a="modal" data-m="appt" data-id="${a.id}">${esc(patient(a.patientId).name)}</button>`).join('')}</span></div>` : ''}
   <div class="week-strip" role="group" aria-label="Choose a day">${days.map((d, i) => { const off = i - 3; const has = myAppts().some(a => sameDay(a.start, d.toISOString()) && a.status !== 'cancelled'); return `<button data-a="go" data-v="t_schedule" data-f="${off}" aria-pressed="${off === sel}">${d.toLocaleDateString('en-PH', { weekday: 'short' })}<b>${d.getDate()}</b>${has ? '<span class="has"></span>' : '<span style="height:5px"></span>'}</button>`; }).join('')}</div>
-  <div class="day-col">${list.length ? list.map(slotHTML).join('') : `<div class="card">${empty('calendar', 'No visits on this day', 'Schedule a home visit for one of your patients.', `<button class="btn" data-a="modal" data-m="newAppt" data-date="${selDate.toISOString().slice(0, 10)}">${ic('plus')}Schedule visit</button>`)}</div>`}</div>`;
+  <div class="day-col">${list.length ? list.map(slotHTML).join('') : `<div class="card">${empty('calendar', 'No visits on this day', 'Schedule a home visit for one of your patients.', `<button class="btn" data-a="modal" data-m="newAppt" data-date="${localYmd(selDate)}">${ic('plus')}Schedule visit</button>`)}</div>`}</div>`;
 } };
 MODALS.newAppt = m => {
   const pts = myPatients(S.user).filter(p => ['Assigned', 'In Progress'].includes(referralOf(p.id).status));
   return { title: 'Schedule a visit', body: `<form id="naf" class="stack" data-submit="newAppt" novalidate>${field({ name: 'pid', label: 'Patient', options: pts.map(p => ({ v: p.id, l: p.name + ', ' + p.address.brgy })), value: m.pid || '', required: true })}
-    <div class="grid2">${field({ name: 'date', label: 'Date', type: 'date', value: m.date || new Date().toISOString().slice(0, 10), required: true, attrs: `min="${new Date().toISOString().slice(0, 10)}"` })}${field({ name: 'time', label: 'Time', type: 'time', value: '09:00', required: true })}</div>
+    <div class="grid2">${field({ name: 'date', label: 'Date', type: 'date', value: m.date || localYmd(), required: true, attrs: `min="${localYmd()}"` })}${field({ name: 'time', label: 'Time', type: 'time', value: '09:00', required: true })}</div>
     ${field({ name: 'title', label: 'Visit type', options: ['Treatment session', 'Reassessment', 'Discharge session'], value: 'Treatment session', required: true })}</form>`,
     foot: `<button class="btn" data-a="close">Cancel</button><button class="btn primary" type="submit" form="naf">Schedule visit</button>` };
 };
@@ -307,7 +308,7 @@ F.newAppt = f => {
   audit('Scheduled visit', pid); saveDB(); closeModal(); toast('Visit scheduled. The patient will be asked to confirm.');
 };
 MODALS.moveAppt = m => { const a = DB.appointments.find(x => x.id === m.id); return { title: 'Set a new time', sub: a.request ? 'Patient asked for: ' + esc(a.request) : '',
-  body: `<form id="maf" class="grid2" data-submit="moveAppt" data-id="${a.id}" novalidate>${field({ name: 'date', label: 'Date', type: 'date', required: true, attrs: `min="${new Date().toISOString().slice(0, 10)}"` })}${field({ name: 'time', label: 'Time', type: 'time', value: '09:00', required: true })}</form>`,
+  body: `<form id="maf" class="grid2" data-submit="moveAppt" data-id="${a.id}" novalidate>${field({ name: 'date', label: 'Date', type: 'date', required: true, attrs: `min="${localYmd()}"` })}${field({ name: 'time', label: 'Time', type: 'time', value: '09:00', required: true })}</form>`,
   foot: `<button class="btn" data-a="close">Cancel</button><button class="btn primary" type="submit" form="maf">Move visit</button>` }; };
 F.moveAppt = f => {
   const fd = validate(f); if (!fd) return; const a = DB.appointments.find(x => x.id === f.dataset.id);

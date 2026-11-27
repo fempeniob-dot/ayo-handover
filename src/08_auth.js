@@ -150,7 +150,7 @@ A.replayIntro = () => { if (S.modal) dismissModal(); runSplash(); };
 (function boot() {
   try { const t = localStorage.getItem('ayo-theme'); if (t && t !== 'system') document.documentElement.dataset.theme = t; } catch (e) { }
   loadDB();
-  if (!DB.applications || !DB.payments || !DB.watchDays || !DB.alerts) resetDB();
+  if (!DB.applications || !DB.payments || !DB.watchDays || !DB.alerts || !DB.calls || !DB.consults || !DB.sites) resetDB();
   applyPrefs();
   applyDevice();
   initNet();

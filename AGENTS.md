@@ -21,8 +21,9 @@ Start with `knowledge-base/00_START_HERE.md`. This file is the short version of 
 ```bash
 cd src && bash build.sh            # rebuilds app/ayo-app.html (Node required for the syntax check)
 cd ../tests && node e2e_full_journey.mjs && node e2e_release2.mjs && node e2e_ux_fixes.mjs \
-  && node e2e_devices.mjs && node e2e_devices_watch.mjs && node e2e_vitals.mjs
-cd ../cli && node test.mjs         # ayo-vitals CLI against a fake Huawei server
+  && node e2e_devices.mjs && node e2e_devices_watch.mjs && node e2e_vitals.mjs \
+  && node e2e_vitals_breathing.mjs && node e2e_teleconsult.mjs && node e2e_websites.mjs
+cd ../cli && node test.mjs         # ayo-vitals CLI unit, Huawei mock, and app-parity tests
 ```
 Tests need Node and Playwright with Chromium (`npm i -D playwright && npx playwright install chromium` if not preinstalled).
 Run every suite before you report a change as done, and report failures with their output.

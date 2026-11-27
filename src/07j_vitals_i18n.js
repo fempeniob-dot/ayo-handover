@@ -226,3 +226,35 @@ Object.assign(DICT.fil, {
   'Blood pressure (mmHg), highest each day': 'Presyon (mmHg), pinakamataas bawat araw', 'Heart rate (bpm)': 'Tibok ng puso (bpm)', 'Oxygen level (%), lowest each day': 'Antas ng oxygen (%), pinakamababa bawat araw',
   'Temperature (°C)': 'Temperatura (°C)', 'Weight (kg)': 'Timbang (kg)', 'Oxygen level': 'Antas ng oxygen'
 });
+
+/* Draft translations for breathing rate and file imports. Native-speaker and clinical review required before launch. */
+Object.assign(DICT.ceb, {
+  'Imported {what}': 'Na-import: {what}',
+  '1 day of watch readings': '1 ka adlaw sa basa sa relo',
+  '{n} days of watch readings': '{n} ka adlaw sa basa sa relo',
+  '1 device reading': '1 ka basa gikan sa device',
+  '{n} device readings': '{n} ka basa gikan sa device',
+  ' and ': ' ug ',
+  'No new readings in this file': 'Walay bag-ong basa niini nga file',
+  'Breathing rate': 'Gikusgon sa pagginhawa',
+  'per min': 'kada minuto',
+  'How to count breathing': 'Unsaon pag-ihap sa pagginhawa',
+  'Rest for 5 minutes first. Count how many times the chest rises in 30 seconds, then double it. It is most accurate when someone else counts without saying so.': 'Pahulay una sulod sa 5 ka minuto. Ihapa kung pila ka higayon mobukad ang dughan sulod sa 30 segundos, unya doblaha. Mas tukma kung laing tawo ang moihap nga dili mosulti.',
+  'Breathing rate (breaths/min), highest each day': 'Gikusgon sa pagginhawa (kada minuto), pinakataas matag adlaw',
+  'Your care team has been told about a recent reading.': 'Gisultihan na ang imong care team bahin sa bag-ong basa.'
+});
+Object.assign(DICT.fil, {
+  'Imported {what}': 'Na-import: {what}',
+  '1 day of watch readings': '1 araw ng sukat mula sa relo',
+  '{n} days of watch readings': '{n} araw ng sukat mula sa relo',
+  '1 device reading': '1 sukat mula sa device',
+  '{n} device readings': '{n} sukat mula sa device',
+  ' and ': ' at ',
+  'No new readings in this file': 'Walang bagong sukat sa file na ito',
+  'Breathing rate': 'Bilis ng paghinga',
+  'per min': 'bawat minuto',
+  'How to count breathing': 'Paano bilangin ang paghinga',
+  'Rest for 5 minutes first. Count how many times the chest rises in 30 seconds, then double it. It is most accurate when someone else counts without saying so.': 'Magpahinga muna nang 5 minuto. Bilangin kung ilang beses umaangat ang dibdib sa loob ng 30 segundo, saka i-doble. Mas tumpak kung ibang tao ang magbibilang nang hindi sinasabi.',
+  'Breathing rate (breaths/min), highest each day': 'Bilis ng paghinga (bawat minuto), pinakamataas bawat araw',
+  'Your care team has been told about a recent reading.': 'Nasabihan na ang iyong care team tungkol sa bagong sukat.'
+});

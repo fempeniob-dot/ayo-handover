@@ -1,6 +1,6 @@
 /* ═══════════ Synthetic demonstration data ═══════════
    Every record below is invented for the prototype. No real patients. */
-const DB_VERSION = 7;
+const DB_VERSION = 11;
 const STORE_KEY = 'ayo-demo-db';
 let DB;
 
@@ -18,17 +18,21 @@ const MEASURE_DEFS = {
 
 const HEP_LIBRARY = [
   { id: 'ex1', name: 'Heel slides', area: 'Knee', dose: '2 sets of 10', demo: 'heel', steps: ['Lie on your back with legs straight.', 'Slowly slide your heel toward your buttocks, bending the knee.', 'Hold 3 seconds, then slide back down.'] },
-  { id: 'ex2', name: 'Quad sets', area: 'Knee', dose: '3 sets of 10, 5-second hold', demo: null, steps: ['Sit or lie with your leg straight.', 'Tighten the muscle on top of your thigh, pressing the back of the knee down.', 'Hold 5 seconds, relax.'] },
+  { id: 'ex2', name: 'Quad sets', area: 'Knee', dose: '3 sets of 10, 5-second hold', demo: 'quad', steps: ['Sit or lie with your leg straight.', 'Tighten the muscle on top of your thigh, pressing the back of the knee down.', 'Hold 5 seconds, relax.'] },
   { id: 'ex3', name: 'Sit-to-stand', area: 'Legs & balance', dose: '2 sets of 8', demo: 'sts', steps: ['Sit near the front of a firm chair, feet flat.', 'Lean forward, “nose over toes,” and push up to stand.', 'Stand tall, then sit down slowly with control.'] },
   { id: 'ex4', name: 'Straight leg raise', area: 'Knee', dose: '2 sets of 10', demo: 'slr', steps: ['Lie on your back, other knee bent.', 'Tighten your thigh and lift the straight leg to the height of the other knee.', 'Lower slowly.'] },
   { id: 'ex5', name: 'Mini squats', area: 'Legs', dose: '2 sets of 10', demo: 'squat', steps: ['Stand holding a counter for support.', 'Bend your knees slightly as if sitting back.', 'Return to standing. Keep knees behind toes.'] },
   { id: 'ex6', name: 'Marching in place', area: 'Balance', dose: '3 rounds of 30 seconds', demo: 'march', steps: ['Stand near a counter.', 'Lift one knee, then the other, at a steady pace.', 'Keep your trunk upright.'] },
-  { id: 'ex7', name: 'Tandem stance', area: 'Balance', dose: '3 holds of 20 seconds', demo: null, steps: ['Stand at a counter.', 'Place one foot directly in front of the other, heel to toe.', 'Hold, then switch feet.'] },
+  { id: 'ex7', name: 'Tandem stance', area: 'Balance', dose: '3 holds of 20 seconds', demo: 'tandem', steps: ['Stand at a counter.', 'Place one foot directly in front of the other, heel to toe.', 'Hold, then switch feet.'] },
   { id: 'ex8', name: 'Bridging', area: 'Hips & back', dose: '2 sets of 10', demo: 'bridge', steps: ['Lie on your back, knees bent, feet flat.', 'Squeeze your buttocks and lift your hips.', 'Hold 3 seconds, lower slowly.'] },
-  { id: 'ex9', name: 'Pelvic tilts', area: 'Back', dose: '2 sets of 10', demo: null, steps: ['Lie on your back, knees bent.', 'Flatten your lower back against the floor by tightening your stomach.', 'Hold 5 seconds, relax.'] },
+  { id: 'ex9', name: 'Pelvic tilts', area: 'Back', dose: '2 sets of 10', demo: 'ptilt', steps: ['Lie on your back, knees bent.', 'Flatten your lower back against the floor by tightening your stomach.', 'Hold 5 seconds, relax.'] },
   { id: 'ex10', name: 'Wall slides', area: 'Shoulder', dose: '2 sets of 10', demo: 'reach', steps: ['Face a wall with your hands on it at shoulder height.', 'Slide your hands up the wall as far as comfortable.', 'Slide back down slowly.'] },
-  { id: 'ex11', name: 'Pendulum swings', area: 'Shoulder', dose: '1 minute each direction', demo: null, steps: ['Lean on a table with your good arm.', 'Let the other arm hang and swing it gently in small circles.', 'Keep the shoulder relaxed.'] },
-  { id: 'ex12', name: 'Ankle pumps', area: 'Ankle', dose: '3 sets of 15', demo: null, steps: ['Sit or lie with legs straight.', 'Point your toes away, then pull them toward you.', 'Move slowly through the full range.'] }
+  { id: 'ex11', name: 'Pendulum swings', area: 'Shoulder', dose: '1 minute each direction', demo: 'pend', steps: ['Lean on a table with your good arm.', 'Let the other arm hang and swing it gently in small circles.', 'Keep the shoulder relaxed.'] },
+  { id: 'ex12', name: 'Ankle pumps', area: 'Ankle', dose: '3 sets of 15', demo: 'ankle', steps: ['Sit or lie with legs straight.', 'Point your toes away, then pull them toward you.', 'Move slowly through the full range.'] },
+  { id: 'ex13', name: 'Seated knee extension', area: 'Knee', dose: '2 sets of 10', demo: 'kext', steps: ['Sit tall in a firm chair, feet flat.', 'Slowly straighten one knee until the leg is level.', 'Hold 3 seconds, then lower slowly. Switch legs.'] },
+  { id: 'ex14', name: 'Heel raises', area: 'Ankle & balance', dose: '2 sets of 10', demo: 'heelr', steps: ['Stand holding a counter with both hands.', 'Rise up onto your toes, lifting your heels.', 'Hold 2 seconds, then lower slowly.'] },
+  { id: 'ex15', name: 'Seated marching', area: 'Hips', dose: '3 rounds of 30 seconds', demo: 'smarch', steps: ['Sit tall near the front of a firm chair.', 'Lift one knee up, then lower it. Switch legs.', 'Keep a steady rhythm and breathe normally.'] },
+  { id: 'ex16', name: 'Wall push-ups', area: 'Arms & chest', dose: '2 sets of 8', demo: 'wpu', steps: ['Stand an arm’s length from a wall, hands on it at shoulder height.', 'Bend your elbows and lean your body toward the wall.', 'Push back to the start. Keep your body straight.'] }
 ];
 
 function seed() {
@@ -182,12 +186,20 @@ function seed() {
     { id: 'h4', patientId: 'p1', exId: 'ex5', dose: '2 sets of 10', by: 'u_pt1', at: dAt(-10) },
     { id: 'h5', patientId: 'p2', exId: 'ex3', dose: '2 sets of 5 with supervision', by: 'u_pt1', at: dAt(-40) },
     { id: 'h6', patientId: 'p2', exId: 'ex7', dose: '3 holds of 20 s at the counter', by: 'u_pt1', at: dAt(-28) },
-    { id: 'h7', patientId: 'p2', exId: 'ex6', dose: '3 rounds of 30 s', by: 'u_pt1', at: dAt(-28) }
+    { id: 'h7', patientId: 'p2', exId: 'ex6', dose: '3 rounds of 30 s', by: 'u_pt1', at: dAt(-28) },
+    { id: 'h8', patientId: 'p1', exId: 'ex13', dose: '2 sets of 10 each leg', by: 'u_pt1', at: dAt(-7) },
+    { id: 'h9', patientId: 'p1', exId: 'ex14', dose: '2 sets of 10 at the counter', by: 'u_pt1', at: dAt(-7) },
+    { id: 'h10', patientId: 'p1', exId: 'ex15', dose: '3 rounds of 30 seconds', by: 'u_pt1', at: dAt(-7) },
+    { id: 'h11', patientId: 'p1', exId: 'ex16', dose: '2 sets of 8', by: 'u_pt1', at: dAt(-7) },
+    { id: 'h12', patientId: 'p2', exId: 'ex13', dose: '2 sets of 8 each leg', by: 'u_pt1', at: dAt(-14) },
+    { id: 'h13', patientId: 'p2', exId: 'ex15', dose: '2 rounds of 30 seconds', by: 'u_pt1', at: dAt(-14) },
+    { id: 'h14', patientId: 'p2', exId: 'ex14', dose: '2 sets of 8, both hands on the counter', by: 'u_pt1', at: dAt(-14) },
+    { id: 'h15', patientId: 'p2', exId: 'ex16', dose: '2 sets of 6', by: 'u_pt1', at: dAt(-14) }
   ];
   const hepLog = [];
   const pattern = [[1, 1, 1, 1], [1, 1, 0, 1], [1, 1, 1, 1], [1, 0, 1, 0], [1, 1, 1, 1], [1, 1, 1, 0]];
-  pattern.forEach((row, i) => { const day = dAt(-(6 - i), 8); row.forEach((v, j) => { if (v) hepLog.push({ patientId: 'p1', hepId: 'h' + (j + 1), day: dayKey(day) }); }); });
-  [['h5', 1], ['h6', 1], ['h7', 0]].forEach(([h]) => { for (let i = 1; i < 6; i++) if (i % 2) hepLog.push({ patientId: 'p2', hepId: h, day: dayKey(dAt(-i)) }); });
+  pattern.forEach((row, i) => { const day = dAt(-(6 - i), 8); row.forEach((v, j) => { if (v) hepLog.push({ patientId: 'p1', hepId: 'h' + (j + 1), day: dayKey(day) }); if (v) hepLog.push({ patientId: 'p1', hepId: 'h' + (j + 8), day: dayKey(day) }); }); });
+  [['h5', 1], ['h6', 1], ['h7', 0], ['h12', 1], ['h13', 1], ['h14', 1], ['h15', 1]].forEach(([h]) => { for (let i = 1; i < 6; i++) if (i % 2) hepLog.push({ patientId: 'p2', hepId: h, day: dayKey(dAt(-i)) }); });
 
   const messages = [
     { id: uid('m'), patientId: 'p1', channel: 'care', from: 'u_pt1', text: 'Good morning, Sir Ramon. Reminder: session today at 3:30 PM. Please have your cane and walking shoes ready.', at: dAt(0, 8, 2) },
@@ -284,7 +296,7 @@ function seed() {
   [[6, 2, 'same'], [5, 2, 'same'], [4, 2, 'same'], [3, 3, 'worse'], [2, 4, 'worse'], [1, 5, 'worse']].forEach(([d, pain, trend]) => checkins.push({ id: uid('ck'), patientId: 'p2', day: dayKey(dAt(-d)), pain, trend, by: null, at: dAt(-d, 9), note: d === 1 ? 'Right shoulder aches after cooking.' : '', demo: true }));
   /* Demo watch readings for Ramon (consumer smartwatch, not clinical measurements) */
   const watchDays = [];
-  for (let d = 13; d >= 1; d--) { const k = 13 - d; watchDays.push({ id: uid('vt'), patientId: 'p1', day: dayKey(dAt(-d)), at: dAt(-d, 12), restingHr: 74 - Math.round(k * 0.4) + (d % 3), avgHr: 84 - Math.round(k * 0.3) + (d % 2), maxHr: 112 + (d % 4) * 3, spo2Avg: 96 + (d % 2), spo2Min: d === 2 ? 91 : 94 + (d % 2), steps: 1300 + k * 170 + (d % 3) * 140, source: 'demo', device: 'Huawei Watch (demo)', demo: true }); }
+  for (let d = 13; d >= 1; d--) { const k = 13 - d; watchDays.push({ id: uid('vt'), patientId: 'p1', day: dayKey(dAt(-d)), at: dAt(-d, 12), restingHr: 74 - Math.round(k * 0.4) + (d % 3), avgHr: 84 - Math.round(k * 0.3) + (d % 2), maxHr: 112 + (d % 4) * 3, spo2Avg: 96 + (d % 2), spo2Min: d === 2 ? 91 : 94 + (d % 2), bpCount: 2, bpSysAvg: 128 + (d % 4) * 2, bpDiaAvg: 79 + (d % 3), bpSysMax: 134 + (d % 4) * 2, bpDiaMax: 83 + (d % 3), steps: 1300 + k * 170 + (d % 3) * 140, rrAvg: 15 + (d % 3), rrMin: 12 + (d % 2), rrMax: 19 + (d % 3), source: 'demo', device: 'Huawei Watch (demo)', demo: true }); }
   const devices = [{ id: 'dv1', patientId: 'p1', kind: 'huawei', name: 'Huawei Watch (demo)', connectedAt: dAt(-14, 10), lastSync: dAt(-1, 21), share: true, demo: true }];
   const ratings = [
     { id: 'rt1', apptId: 'a2', patientId: 'p1', providerId: 'u_pt1', by: 'u_pat1', score: 5, comment: 'Very patient and explains everything clearly.', at: dAt(-17, 13) },
@@ -394,7 +406,7 @@ function runReminders() {
     const p = patient(u.patientId), pref = Object.assign({ visits: true, exercises: true }, p.reminders);
     if (pref.visits) upcomingOf(p.id).filter(a => new Date(a.start) - Date.now() < 26 * 3600e3).forEach(a => once('v|' + a.id + '|' + a.start, () => notify(u.id, `Reminder: ${a.title.toLowerCase()} ${fmtDay(a.start).toLowerCase()} at ${fmtTime(a.start)}${a.status === 'scheduled' ? '. Please confirm.' : '.'}`, { v: 'p_appts' })));
     const hep = DB.hep.filter(h => h.patientId === p.id), left = hep.filter(h => !doneToday(h.id)).length;
-    if (pref.exercises && left && new Date().getHours() >= 16) once('x|' + p.id + '|' + dayKey(new Date().toISOString()), () => notify(u.id, `Reminder: ${left} of ${hep.length} home exercises left today.`, { v: 'p_care' }));
+    if (pref.exercises && left && new Date().getHours() >= 16 && (typeof exerciseGate !== 'function' || exerciseGate(p.id).state === 'ok')) once('x|' + p.id + '|' + dayKey(new Date().toISOString()), () => notify(u.id, `Reminder: ${left} of ${hep.length} home exercises left today.`, { v: 'p_care' }));
   }
   if (u.role === 'provider') DB.appointments.filter(a => a.providerId === u.id && a.status === 'scheduled' && daysFromToday(a.start) === 1).forEach(a => once('t|' + a.id + '|' + a.start, () => notify(u.id, `${patient(a.patientId).name} has not confirmed tomorrow’s ${fmtTime(a.start)} visit.`, { v: 't_schedule' })));
   if (n) saveDB();

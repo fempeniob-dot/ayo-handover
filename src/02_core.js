@@ -114,7 +114,28 @@ const OLD = {
   LIE_SLR1:{ aTop:[180,164],kL:[202,137],fL:[213,166],kR:[205,150],fR:[229,135],yB:[180,164],yJ:[128,163],hL:[152,168],hR:[158,168],hd:[108,158] },
   LIE_BR0: { aTop:[180,164],kL:[203,138],fL:[214,166],kR:[207,139],fR:[219,166],yB:[180,164],yJ:[128,163],hL:[152,168],hR:[158,168],hd:[108,158] },
   LIE_BR1: { aTop:[181,146],kL:[205,136],fL:[214,166],kR:[209,137],fR:[219,166],yB:[181,146],yJ:[128,161],hL:[152,168],hR:[158,168],hd:[108,158] },
-  STAND_C:{ aTop:[166,112],kL:[161,142],fL:[158,172],kR:[171,142],fR:[174,172],yB:[166,112],yJ:[166,62],hL:[147,96],hR:[185,96],hd:[166,38] }
+  STAND_C:{ aTop:[166,112],kL:[161,142],fL:[158,172],kR:[171,142],fR:[174,172],yB:[166,112],yJ:[166,62],hL:[147,96],hR:[185,96],hd:[166,38] },
+  /* Lying: quad set (thigh tightens, heel lifts a little), pelvic tilt, ankle pumps */
+  LIE_QUAD:{ aTop:[180,164],kL:[207,165],fL:[234,166],kR:[208,168],fR:[236,160],yB:[180,164],yJ:[128,163],hL:[152,168],hR:[158,168],hd:[108,158] },
+  LIE_PT1: { aTop:[178,168],kL:[202,138],fL:[214,166],kR:[206,139],fR:[219,166],yB:[178,168],yJ:[128,161],hL:[152,168],hR:[158,168],hd:[108,157] },
+  LIE_ANK0:{ aTop:[180,164],kL:[207,165],fL:[236,170],kR:[208,165],fR:[238,169],yB:[180,164],yJ:[128,163],hL:[152,168],hR:[158,168],hd:[108,158] },
+  LIE_ANK1:{ aTop:[180,164],kL:[207,165],fL:[231,155],kR:[208,165],fR:[233,154],yB:[180,164],yJ:[128,163],hL:[152,168],hR:[158,168],hd:[108,158] },
+  /* Standing: tandem stance (heel to toe, arms out for balance) with a small sway */
+  TANDEM:  { aTop:[166,112],kL:[158,142],fL:[152,172],kR:[173,142],fR:[177,172],yB:[166,112],yJ:[166,62],hL:[136,88],hR:[196,88],hd:[166,38] },
+  TANDEM_L:{ aTop:[165,112],kL:[158,142],fL:[152,172],kR:[172,142],fR:[177,172],yB:[165,112],yJ:[162,62],hL:[132,92],hR:[192,85],hd:[161,38] },
+  TANDEM_R:{ aTop:[167,112],kL:[159,142],fL:[152,172],kR:[174,142],fR:[177,172],yB:[167,112],yJ:[170,62],hL:[140,85],hR:[200,92],hd:[171,38] },
+  /* Pendulum: lean on a table with one hand, the other arm hangs and swings */
+  PEND_A:  { aTop:[160,112],kL:[152,142],fL:[148,172],kR:[166,142],fR:[168,172],yB:[160,112],yJ:[192,84],hL:[232,114],hR:[184,128],hd:[212,70] },
+  PEND_B:  { aTop:[160,112],kL:[152,142],fL:[148,172],kR:[166,142],fR:[168,172],yB:[160,112],yJ:[192,84],hL:[232,114],hR:[206,127],hd:[212,70] },
+  /* Seated: knee extension and marching */
+  KEXT:    { aTop:[134,142],kL:[162,141],fL:[158,172],kR:[170,143],fR:[199,143],yB:[134,142],yJ:[138,92],hL:[158,120],hR:[164,124],hd:[141,68],chair:1 },
+  SMARCH:  { aTop:[134,142],kL:[162,141],fL:[158,172],kR:[166,124],fR:[171,153],yB:[134,142],yJ:[138,92],hL:[158,120],hR:[164,118],hd:[141,68],chair:1 },
+  /* Heel raises holding a counter */
+  HOLD:    { aTop:[166,112],kL:[161,142],fL:[158,172],kR:[171,142],fR:[174,172],yB:[166,112],yJ:[166,62],hL:[190,96],hR:[196,94],hd:[166,38] },
+  RISE:    { aTop:[166,105],kL:[161,135],fL:[158,168],kR:[171,135],fR:[174,168],yB:[166,105],yJ:[166,55],hL:[190,91],hR:[196,89],hd:[166,31] },
+  /* Wall push-up: hands on the wall, body leans in and pushes back */
+  WPU0:    { aTop:[156,112],kL:[152,142],fL:[148,172],kR:[160,142],fR:[158,172],yB:[156,112],yJ:[180,66],hL:[214,70],hR:[216,74],hd:[190,44] },
+  WPU1:    { aTop:[162,113],kL:[156,143],fL:[148,172],kR:[164,143],fR:[158,172],yB:[162,113],yJ:[194,74],hL:[214,70],hR:[216,74],hd:[208,55] }
 };
 const POSE = Object.fromEntries(Object.entries(OLD).map(([k, o]) => [k, fromOld(o)]));
 /* The official logo, traced from the brand file: this is the resting pose. */
@@ -164,7 +185,7 @@ function poseAt(track, ms, trail = 45) {
 }
 const BRAND_GRADIENT = 'linear-gradient(180deg,#F6AAAF 0%,#EF7782 20%,#EA4E61 36%,#EB4B5A 50%,#EE464F 66%,#DC4053 82%,#C13758 100%)';
 /* tone 'red' = red figure on a light surface (exercise demos); tone 'white' = white figure on the brand gradient (opening). */
-function figureMarkup(id, { chair = true, wheelchair = false, shadow = true, sheen = false, label = 'AYO', tone = 'red', vb = '0 0 320 210' } = {}) {
+function figureMarkup(id, { chair = true, wall = false, table = false, wheelchair = false, shadow = true, sheen = false, label = 'AYO', tone = 'red', vb = '0 0 320 210' } = {}) {
   const ink = tone === 'white' ? '#fff' : `url(#${id}-g)`, prop = tone === 'white' ? '#fff' : 'var(--border-strong)';
   return `<svg viewBox="${vb}" class="figure" id="${id}" role="img" aria-label="${esc(label)}">
   <defs>
@@ -175,6 +196,8 @@ function figureMarkup(id, { chair = true, wheelchair = false, shadow = true, she
   </defs>
   ${shadow ? `<ellipse class="f-shadow" cx="166" cy="176" rx="36" ry="5" fill="url(#${id}-sh)" opacity="0"/>` : ''}
   ${chair ? `<g class="f-chair" stroke="${prop}" stroke-width="7" stroke-linecap="round" fill="none" opacity="0"><path d="M106 149 H146"/><path d="M114 149 V174"/><path d="M140 149 V174"/><path d="M108 149 V112"/></g>` : ''}
+  ${wall ? `<g stroke="${prop}" stroke-width="7" stroke-linecap="round" fill="none"><path d="M224 28 V176"/></g>` : ''}
+  ${table ? `<g stroke="${prop}" stroke-width="7" stroke-linecap="round" fill="none"><path d="M226 120 H276"/><path d="M234 120 V176"/><path d="M268 120 V176"/></g>` : ''}
   ${wheelchair ? `<g class="f-wc" stroke="${prop}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="0"><circle cx="146" cy="166" r="26" pathLength="1" stroke-dasharray="1 1" transform="rotate(-90 146 166)"/><path d="M118 98 L130 100 L136 147 L184 147" pathLength="1" stroke-dasharray="1 1"/><path d="M138 128 H174 L178 147" pathLength="1" stroke-dasharray="1 1"/><path d="M184 147 L187 181" pathLength="1" stroke-dasharray="1 1"/><circle cx="146" cy="166" r="3" fill="${prop}" stroke="none"/></g>` : ''}
   <g stroke="${ink}" stroke-linecap="round" stroke-linejoin="round" fill="none">
     <g id="${id}-body">

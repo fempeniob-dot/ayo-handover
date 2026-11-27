@@ -22,7 +22,7 @@ function runHooks() { const hooks = S.hooks; S.hooks = []; hooks.forEach(f => { 
 function onNext(fn) { S.hooks.push(fn); }
 
 function render() {
-  const app = $('#app');
+  const app = $('#app'); if (!app) return;
   const key = (S.user ? S.user.id : 'anon') + '|' + S.view + '|' + (S.p.id || '') + '|' + (S.p.tab || '') + '|' + (S.view === 'register' ? S.reg.step : '');
   const animate = key !== S.lastKey; S.lastKey = key;
   const y = window.scrollY;
@@ -242,8 +242,18 @@ const DEMOS = {
   reach: [{ at: 0, pose: POSE.STAND_C }, { at: 300, pose: POSE.STAND_C }, { at: 1500, pose: POSE.REACH, ease: 'io' }, { at: 1900, pose: POSE.REACH }, { at: 3000, pose: POSE.STAND_C, ease: 'io' }],
   heel: [{ at: 0, pose: POSE.LIE }, { at: 400, pose: POSE.LIE }, { at: 1500, pose: POSE.LIE_HEEL, ease: 'io' }, { at: 2300, pose: POSE.LIE_HEEL }, { at: 3400, pose: POSE.LIE, ease: 'io' }],
   slr: [{ at: 0, pose: POSE.LIE_SLR0 }, { at: 400, pose: POSE.LIE_SLR0 }, { at: 1400, pose: POSE.LIE_SLR1, ease: 'io' }, { at: 1900, pose: POSE.LIE_SLR1 }, { at: 3100, pose: POSE.LIE_SLR0, ease: 'io' }],
-  bridge: [{ at: 0, pose: POSE.LIE_BR0 }, { at: 400, pose: POSE.LIE_BR0 }, { at: 1300, pose: POSE.LIE_BR1, ease: 'io' }, { at: 2200, pose: POSE.LIE_BR1 }, { at: 3200, pose: POSE.LIE_BR0, ease: 'io' }]
+  bridge: [{ at: 0, pose: POSE.LIE_BR0 }, { at: 400, pose: POSE.LIE_BR0 }, { at: 1300, pose: POSE.LIE_BR1, ease: 'io' }, { at: 2200, pose: POSE.LIE_BR1 }, { at: 3200, pose: POSE.LIE_BR0, ease: 'io' }],
+  quad: [{ at: 0, pose: POSE.LIE }, { at: 500, pose: POSE.LIE }, { at: 1000, pose: POSE.LIE_QUAD, ease: 'out' }, { at: 2600, pose: POSE.LIE_QUAD }, { at: 3200, pose: POSE.LIE, ease: 'io' }],
+  ptilt: [{ at: 0, pose: POSE.LIE_BR0 }, { at: 500, pose: POSE.LIE_BR0 }, { at: 1300, pose: POSE.LIE_PT1, ease: 'io' }, { at: 2600, pose: POSE.LIE_PT1 }, { at: 3400, pose: POSE.LIE_BR0, ease: 'io' }],
+  ankle: [{ at: 0, pose: POSE.LIE_ANK0 }, { at: 700, pose: POSE.LIE_ANK1, ease: 'io' }, { at: 1000, pose: POSE.LIE_ANK1 }, { at: 1700, pose: POSE.LIE_ANK0, ease: 'io' }, { at: 2000, pose: POSE.LIE_ANK0 }],
+  tandem: [{ at: 0, pose: POSE.STAND_C }, { at: 900, pose: POSE.TANDEM, ease: 'io' }, { at: 1800, pose: POSE.TANDEM_L, ease: 'sine' }, { at: 2900, pose: POSE.TANDEM_R, ease: 'sine' }, { at: 3800, pose: POSE.TANDEM, ease: 'sine' }, { at: 4300, pose: POSE.TANDEM }, { at: 5200, pose: POSE.STAND_C, ease: 'io' }],
+  pend: [{ at: 0, pose: POSE.PEND_A }, { at: 900, pose: POSE.PEND_B, ease: 'sine' }, { at: 1800, pose: POSE.PEND_A, ease: 'sine' }],
+  kext: [{ at: 0, pose: POSE.SEAT }, { at: 400, pose: POSE.SEAT }, { at: 1400, pose: POSE.KEXT, ease: 'io' }, { at: 2400, pose: POSE.KEXT }, { at: 3400, pose: POSE.SEAT, ease: 'io' }],
+  heelr: [{ at: 0, pose: POSE.HOLD }, { at: 400, pose: POSE.HOLD }, { at: 1200, pose: POSE.RISE, ease: 'io' }, { at: 2000, pose: POSE.RISE }, { at: 2900, pose: POSE.HOLD, ease: 'io' }],
+  smarch: [{ at: 0, pose: POSE.SEAT }, { at: 600, pose: POSE.SMARCH, ease: 'io' }, { at: 900, pose: POSE.SMARCH }, { at: 1500, pose: POSE.SEAT, ease: 'io' }, { at: 1800, pose: POSE.SEAT }],
+  wpu: [{ at: 0, pose: POSE.WPU0 }, { at: 400, pose: POSE.WPU0 }, { at: 1400, pose: POSE.WPU1, ease: 'io' }, { at: 1900, pose: POSE.WPU1 }, { at: 2900, pose: POSE.WPU0, ease: 'io' }]
 };
+const CHAIR_DEMOS = ['sts', 'kext', 'smarch'];
 function playDemo(svgId, key) {
   const track = DEMOS[key]; const len = track[track.length - 1].at; const t0 = performance.now();
   const svg = document.getElementById(svgId); if (!svg) return;
@@ -258,7 +268,7 @@ MODALS.exercise = m => {
   return { title: ex.name, sub: esc(ex.area) + ' · ' + esc(h ? h.dose : ex.dose),
     body: `<div class="stack">
       <div class="demo-stage">
-        ${ex.demo ? `<div style="width:min(100%,320px)">${figureMarkup('demo-fig', { label: ex.name, shadow: true, chair: ex.demo === 'sts' })}</div>${saver ? `<button class="btn sm" data-a="playDemo" data-ex="${ex.id}" data-hid="${h ? h.id : ''}">${ic('play')}${t('Play demonstration')}</button>` : ''}` : `<div class="empty" style="padding:20px"><div class="ic">${ic('dumbbell')}</div><b>${t('Demonstration not added yet')}</b><p class="small">${t('Your therapist will show you this exercise during your visit.')}</p></div>`}
+        ${ex.demo ? `<div style="width:min(100%,320px)">${figureMarkup('demo-fig', { label: ex.name, shadow: true, chair: CHAIR_DEMOS.includes(ex.demo), wall: ex.demo === 'wpu', table: ex.demo === 'pend' })}</div>${saver ? `<button class="btn sm" data-a="playDemo" data-ex="${ex.id}" data-hid="${h ? h.id : ''}">${ic('play')}${t('Play demonstration')}</button>` : ''}` : `<div class="empty" style="padding:20px"><div class="ic">${ic('dumbbell')}</div><b>${t('Demonstration not added yet')}</b><p class="small">${t('Your therapist will show you this exercise during your visit.')}</p></div>`}
       </div>
       ${LANG !== 'en' && S.user.role === 'patient' ? `<p class="small muted">${t('Steps are shown in English until a reviewed translation is ready.')}</p>` : ''}
       <ol style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px">${ex.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>
