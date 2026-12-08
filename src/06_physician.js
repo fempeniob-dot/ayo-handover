@@ -31,12 +31,12 @@ VIEWS.d_overview = { role: 'physician', render() {
   <div class="grid2" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr));align-items:start">
     <section class="card"><div class="section-head" style="padding:16px 16px 8px"><h2 class="h3">Needs your review</h2><button class="btn ghost sm" data-a="go" data-v="d_referrals" data-f="pending">Open inbox</button></div>
       ${review.length ? `<div class="list">${review.map(r => { const p = patient(r.patientId); return `<button class="li" data-a="go" data-v="d_referral" data-id="${r.id}">${avatar(p.name)}<span class="grow"><span class="t" style="display:block">${esc(p.name)}</span><span class="s" style="display:block">${esc(r.reason)}</span></span>${badge(r.status)}</button>`; }).join('')}</div>` : empty('circle-check', 'You’re all caught up', 'New referral requests will appear here.')}</section>
-    <section class="card pad stack"><div class="section-head"><h2 class="h3">Referrals by status</h2></div>${bars(statusRows)}
+    <details class="fold-card" ${DEVICE === 'mobile' ? '' : 'open'}><summary><span class="fold-t">Referrals by status</span><span class="fold-meta num">${refs.length} total</span></summary><div class="fold-body pad stack">${bars(statusRows)}
       <hr class="divider"><div class="section-head"><h2 class="h3">New referrals per week</h2><span class="small muted">Last 8 weeks</span></div>
-      ${lineChart({ labels: weeks.map((_, i) => i === 7 ? 'This wk' : (7 - i) + 'w'), series: [{ values: weeks }], min: 0, max: Math.max(3, ...weeks), height: 150, title: 'New referrals per week' })}</section>
+      ${lineChart({ labels: weeks.map((_, i) => i === 7 ? 'This wk' : (7 - i) + 'w'), series: [{ values: weeks }], min: 0, max: Math.max(3, ...weeks), height: 150, title: 'New referrals per week' })}</div></details>
   </div>
-  <section class="card"><div class="section-head" style="padding:16px 16px 8px"><h2 class="h3">Recently updated</h2></div>
-    <div class="table-wrap"><table class="tbl"><thead><tr><th>Patient</th><th>Reason</th><th>Status</th><th>Therapist</th><th>Updated</th></tr></thead><tbody>${recent.map(refRow).join('')}</tbody></table></div></section>`;
+  <details class="fold-card" ${DEVICE === 'mobile' ? '' : 'open'}><summary><span class="fold-t">Recently updated</span><span class="fold-meta num">${recent.length}</span></summary>
+    <div class="fold-body table-wrap"><table class="tbl"><thead><tr><th>Patient</th><th>Reason</th><th>Status</th><th>Therapist</th><th>Updated</th></tr></thead><tbody>${recent.map(refRow).join('')}</tbody></table></div></details>`;
 } };
 
 VIEWS.d_referrals = { role: 'physician', render(p) {
@@ -110,11 +110,11 @@ MODALS.note = m => {
 
 VIEWS.d_referral = { role: 'physician', render(p) {
   const r = DB.referrals.find(x => x.id === p.id);
-  if (!r || r.physicianId !== S.user.id) { if (r) { audit('Blocked access attempt', r.patientId); saveDB(); } return unauthorized(); }
+  if (!r || (r.physicianId !== S.user.id && accessLevel(S.user, r.patientId) !== 'full')) { if (r) { audit('Blocked access attempt', r.patientId); saveDB(); } return unauthorized(); }
   const pt = patient(r.patientId);
-  if (r.status === 'New') { r.status = 'Under Review'; r.updatedAt = new Date().toISOString(); logEvent(pt.id, 'review', 'Referral under review', ['patient', 'physician', 'provider'], 'eye', 'blue'); saveDB(); }
+  if (r.status === 'New' && r.physicianId === S.user.id) { r.status = 'Under Review'; r.updatedAt = new Date().toISOString(); logEvent(pt.id, 'review', 'Referral under review', ['patient', 'physician', 'provider'], 'eye', 'blue'); saveDB(); }
   if (!S._seen || S._seen !== r.id) { audit('Opened referral', pt.id); saveDB(); S._seen = r.id; }
-  const canDecide = PENDING.includes(r.status);
+  const canDecide = PENDING.includes(r.status) && r.physicianId === S.user.id;
   const docs = (r.docs || []).concat(DB.documents.filter(d => d.patientId === pt.id));
   return `<div><button class="btn ghost sm" data-a="go" data-v="d_referrals" style="margin-left:-8px">${ic('chevron-left')}Referrals</button></div>
   <div class="page-head"><div class="row" style="align-items:flex-start">${avatar(pt.name, 'lg')}<div><h1 class="h1">${esc(pt.name)}</h1><p class="sub">${age(pt.dob)} years · ${esc(pt.sex)} · ${esc(pt.address.brgy)}, ${esc(pt.address.city)}</p><div class="row wrap" style="margin-top:8px;gap:8px">${badge(r.status)}${r.urgency === 'Priority' ? '<span class="badge b-amber nodot">Priority</span>' : ''}<span class="small muted">Received ${fmtDate(r.createdAt)} · ${esc(r.source)}</span></div></div></div>
@@ -221,7 +221,7 @@ VIEWS.d_patient = { role: 'physician', render(p) {
   const pt = patient(p.id);
   if (!pt || accessLevel(S.user, p.id) !== 'full') { if (pt) { audit('Blocked access attempt', p.id); saveDB(); } return unauthorized(); }
   if (S._seenP !== p.id) { audit('Viewed clinical profile', p.id); saveDB(); S._seenP = p.id; }
-  const r = DB.referrals.filter(x => x.patientId === p.id && x.physicianId === S.user.id).sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
+  const r = DB.referrals.filter(x => x.patientId === p.id && x.physicianId === S.user.id).sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0] || referralOf(p.id);
   const plan = DB.plans[p.id];
   return `<div><button class="btn ghost sm" data-a="go" data-v="d_patients" style="margin-left:-8px">${ic('chevron-left')}Patients</button></div>
   <div class="page-head"><div class="row">${avatar(pt.name, 'lg')}<div><h1 class="h1">${esc(pt.name)}</h1><p class="sub">${age(pt.dob)} years · ${esc(pt.sex)} · ${esc(r.diagnosis)}</p></div></div>

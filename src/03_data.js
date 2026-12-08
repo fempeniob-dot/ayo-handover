@@ -1,6 +1,6 @@
 /* ═══════════ Synthetic demonstration data ═══════════
    Every record below is invented for the prototype. No real patients. */
-const DB_VERSION = 11;
+const DB_VERSION = 13;
 const STORE_KEY = 'ayo-demo-db';
 let DB;
 
@@ -342,10 +342,16 @@ function accessLevel(u, pid) {
   if (u.role === 'admin') return 'none'; // coordinators never get clinical access; they use opsView() below
   if (u.role === 'patient') { if (u.patientId !== pid) return 'none'; return !u.caregiver || careGrant(u) ? 'self' : 'none'; }
   if (u.role === 'clinic') return 'none'; // front desk: operational views only, see clinicPatients()
+  const p = patient(pid);
   const refs = DB.referrals.filter(r => r.patientId === pid);
-  if (u.role === 'physician') return refs.some(r => r.physicianId === u.id) ? 'full' : 'none';
+  if (u.role === 'physician' || u.role === 'doctor') {
+    if (refs.some(r => r.physicianId === u.id)) return 'full';
+    if (p && (p.doctorId === u.id || (p.doctors || []).some(d => d.userId === u.id))) return 'full';
+    return 'none';
+  }
   if (u.role === 'provider') {
     if (refs.some(r => r.providerId === u.id)) return 'full';
+    if (p && (p.providerId === u.id || (p.providers || []).some(pr => pr.userId === u.id))) return 'full';
     if (refs.some(r => r.status === 'Verified' && !r.providerId)) return 'preview';
   }
   return 'none';

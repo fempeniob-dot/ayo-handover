@@ -404,7 +404,8 @@ window.addEventListener('message', e => {
 });
 /* Patients and other clinicians reach a published site from the clinician's name */
 { const r = VIEWS.d_overview.render; VIEWS.d_overview.render = p => { const html = r(p), s = siteOf(S.user.id);
-  const card = `<section class="card pad row wrap" style="gap:12px;justify-content:space-between;margin-bottom:16px"><div class="row" style="gap:12px;min-width:0"><span class="icon-tile ${s.published ? 'green' : 'grey'}">${ic('globe')}</span><div style="min-width:0"><b>${s.published ? 'Your website is live' : 'Your practice website is a draft'}</b><div class="small muted">${s.published ? esc(siteUrl(s)) + ((s.bookings || []).some(b => b.status === 'new') ? ' · ' + plural(s.bookings.filter(b => b.status === 'new').length, 'new request') : '') : 'Publish it so patients can book you from your own page.'}</div></div></div><button class="btn" data-a="go" data-v="d_site">Open builder</button></section>`;
+  const sub = s.published ? siteUrl(s) + ((s.bookings || []).some(b => b.status === 'new') ? ' · ' + plural(s.bookings.filter(b => b.status === 'new').length, 'new request') : '') : 'Draft. Publish so patients can book you.';
+  const card = `<button class="card li mini-strip" data-a="go" data-v="d_site"><span class="icon-tile ${s.published ? 'green' : 'grey'}">${ic('globe')}</span><span class="grow"><span class="t" style="display:block">${s.published ? 'Your website is live' : 'Your practice website is a draft'}</span><span class="s" style="display:block">${esc(sub)}</span></span>${ic('chevron-right')}</button>`;
   const i = html.indexOf('<div class="stats six">'); return i < 0 ? html + card : html.slice(0, i) + card + html.slice(i); }; }
 
 /* ─── Demo data: Dr. Ybañez's site is live on Clinic white; Kyla's is a draft on AYO red ─── */

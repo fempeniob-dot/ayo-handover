@@ -22,7 +22,7 @@ function viewLogin() {
       ${field({ name: 'password', label: t('Password'), type: 'password', value: 'demo1234', required: true, attrs: 'autocomplete="current-password"', err: t('Enter your password.') })}
       <button class="btn primary lg block">${ic('log-in')}${t('Sign in')}</button>
     </form>
-    <button class="btn block" data-a="startReg">${ic('user-plus')}${t('New patient? Create an account')}</button>
+    <button class="btn ghost block" data-a="startReg">${ic('user-plus')}${t('New patient? Create an account')}</button>
     <div class="stack" style="gap:10px">
       <span class="label">${t('Try a demo account')}</span>
       <div class="demo-grid" role="group" aria-label="${esc(t('Try a demo account'))}">${ROLE_OPTS.map(([k, l, i]) => `<button class="role-opt" aria-pressed="${role === k}" data-a="pickRole" data-r="${k}">${ic(i)}<span>${t(l)}</span></button>`).join('')}</div>
@@ -150,7 +150,7 @@ A.replayIntro = () => { if (S.modal) dismissModal(); runSplash(); };
 (function boot() {
   try { const t = localStorage.getItem('ayo-theme'); if (t && t !== 'system') document.documentElement.dataset.theme = t; } catch (e) { }
   loadDB();
-  if (!DB.applications || !DB.payments || !DB.watchDays || !DB.alerts || !DB.calls || !DB.consults || !DB.sites) resetDB();
+  if (!DB.applications || !DB.payments || !DB.watchDays || !DB.alerts || !DB.calls || !DB.consults || !DB.sites || !DB.pharmacies || !DB.prescriptions || !DB.pharmacyOrders || !DB.deliveries || !DB.caseUpdates || !DB.caseComments || !DB.caseAcks || !DB.geoTelemetry) resetDB();
   applyPrefs();
   applyDevice();
   initNet();

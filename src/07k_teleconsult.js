@@ -154,16 +154,16 @@ EVENT_PATTERNS.push([/^Online consultation booked with (.+)$/, 'Online consultat
   [/^Doctor’s advice added by (.+)$/, 'Doctor’s advice added by {x}'], [/^Prescription issued by (.+)$/, 'Prescription issued by {x}'], [/^Your care team met about your (care)$/, 'Your care team met about your care']);
 
 /* ─── One row per call, shared by every list ─── */
-function callRow(c) {
+function callRow(c, opts = {}) {
   const u = S.user, clin = u.role !== 'patient', p = patient(c.patientId), st = callState(c), host = u.id === c.hostId;
-  const open = joinOpen(c) && (clin || can('visits'));
+  const open = joinOpen(c) && (clin || can('visits')), prim = opts.primary !== false;
   const when = st === 'requested' ? 'Requested ' + ago(c.createdAt) + (c.proposed ? ' · suggested: ' + c.proposed : '') : callWhen(c);
   const who = clin ? `${c.kind === 'team' ? 'Team meeting' : 'Consultation'} · ${p.name}${host ? '' : ' · ' + nameOf(c.hostId)}` : t('With {name}', { name: nameOf(c.hostId) });
-  const act = open ? `<button class="btn sm primary" data-a="callJoin" data-id="${c.id}">${ic('video')}${host && st === 'booked' ? t('Start') : t('Join')}</button>`
+  const act = open ? `<button class="btn sm${prim ? ' primary' : ''}" data-a="callJoin" data-id="${c.id}">${ic('video')}${host && st === 'booked' ? t('Start') : t('Join')}</button>`
     : host && st === 'done' && !consultOf(c) ? `<button class="btn sm" data-a="modal" data-m="cNote" data-id="${c.id}">${ic('notebook-pen')}Write note</button>` : '';
   return `<div class="li call-row"><span class="icon-tile ${open ? 'green' : st === 'requested' ? 'amber' : 'blue'}">${ic(c.kind === 'team' ? 'users' : 'video')}</span>
     <button class="linkish" data-a="modal" data-m="call" data-id="${c.id}"><span class="t" style="display:block">${esc(when)}</span><span class="s" style="display:block">${esc(who)}${c.reason ? ' · ' + esc(c.reason) : ''}</span></button>
-    ${callLabel(c, clin)}${act}</div>`;
+    <span class="call-meta">${callLabel(c, clin)}${act}</span></div>`;
 }
 
 /* ─── Call details: everyone who can see the call ─── */
@@ -423,8 +423,8 @@ function consultsSection(pid) {
   const html = r(p), now = new Date().toISOString(), today = myCalls(S.user).filter(c => sameDay(c.start, now) && ['booked', 'live'].includes(callState(c)));
   const reqs = calls().filter(c => c.hostId === S.user.id && callState(c) === 'requested').length, notes = calls().filter(c => c.hostId === S.user.id && callState(c) === 'done' && !consultOf(c)).length;
   if (!today.length && !reqs && !notes) return html;
-  const card = `<section class="card pad row wrap" style="gap:12px;justify-content:space-between;margin-bottom:16px"><div class="row" style="gap:12px;min-width:0"><span class="icon-tile blue">${ic('video')}</span><div style="min-width:0"><b>${today.length ? plural(today.length, 'video call') + ' today' : 'No video calls today'}</b>
-    <div class="small muted">${esc([today[0] ? 'Next at ' + fmtTime(today[0].start) + ', ' + patient(today[0].patientId).name : '', reqs ? plural(reqs, 'meeting request') : '', notes ? plural(notes, 'note') + ' to sign' : ''].filter(Boolean).join(' · '))}</div></div></div><button class="btn" data-a="go" data-v="d_consults">Open consultations</button></section>`;
+  const sub = [today[0] ? 'Next at ' + fmtTime(today[0].start) + ', ' + patient(today[0].patientId).name : '', reqs ? plural(reqs, 'meeting request') : '', notes ? plural(notes, 'note') + ' to sign' : ''].filter(Boolean).join(' · ');
+  const card = `<button class="card li mini-strip" data-a="go" data-v="d_consults"><span class="icon-tile blue">${ic('video')}</span><span class="grow"><span class="t" style="display:block">${today.length ? plural(today.length, 'video call') + ' today' : 'Online consultations'}</span><span class="s" style="display:block">${esc(sub)}</span></span>${ic('chevron-right')}</button>`;
   const i = html.indexOf('<div class="stats six">'); return i < 0 ? html + card : html.slice(0, i) + card + html.slice(i);
 }; }
 /* Doctor's patient record: video call buttons and the consult history */
@@ -439,7 +439,7 @@ function consultsSection(pid) {
 function callsCardFor(u) {
   const list = myCalls(u).filter(c => ['booked', 'live', 'requested'].includes(callState(c))).slice(0, 6);
   if (!list.length) return '';
-  return `<section class="section" style="margin-bottom:16px"><div class="section-head"><h2 class="h3">Video calls</h2><span class="small muted">Consultations and team meetings you’re in</span></div><div class="card list">${list.map(callRow).join('')}</div></section>`;
+  return `<section class="section"><div class="section-head"><h2 class="h3">Video calls</h2><span class="small muted num">${list.length}</span></div><div class="card list">${list.map(c => callRow(c, { primary: false })).join('')}</div></section>`;
 }
 { const r = VIEWS.t_overview.render; VIEWS.t_overview.render = p => { const html = r(p), card = callsCardFor(S.user), i = html.indexOf('<div class="grid2"'); return !card ? html : i < 0 ? html + card : html.slice(0, i) + card + html.slice(i); }; }
 { const r = VIEWS.t_schedule.render; VIEWS.t_schedule.render = p => {
@@ -458,7 +458,8 @@ function callsCardFor(u) {
 { const r = VIEWS.p_appts.render; VIEWS.p_appts.render = p => {
   const html = r(p), list = patientCalls(S.user.patientId);
   const up = list.filter(c => ['booked', 'live'].includes(callState(c))), past = list.filter(c => !up.includes(c)).reverse().slice(0, 4);
-  const sec = `<section class="section"><div class="section-head"><h2 class="h3">${t('Online consultations')}</h2>${can('visits') ? `<button class="btn sm primary" data-a="bookStart">${ic('video')}${t('Book')}</button>` : ''}</div>
+  const hasJoin = up.some(c => joinOpen(c) && can('visits'));
+  const sec = `<section class="section"><div class="section-head"><h2 class="h3">${t('Online consultations')}</h2>${can('visits') ? `<button class="btn sm${hasJoin ? '' : ' primary'}" data-a="bookStart">${ic('video')}${t('Book')}</button>` : ''}</div>
     <div class="card list">${up.length ? up.map(callRow).join('') : `<div class="li static"><span class="grow small muted" style="white-space:normal">${t('Talk to a doctor by video without leaving home. Free during the pilot.')}</span></div>`}${past.map(callRow).join('')}</div></section>`;
   const i = html.indexOf('<div class="seg-ctl"'); return i < 0 ? html + sec : html.slice(0, i) + sec + html.slice(i);
 }; }
@@ -466,7 +467,7 @@ function callsCardFor(u) {
   const c = patientCalls(p.id).find(joinOpen);
   if (c && can('visits')) return { icon: 'video', title: t('Online consultation with {name}', { name: nameOf(c.hostId) }),
     body: callState(c) === 'live' ? t('The doctor has started the call.') : t('Starts at {time}. You can join now and wait for the doctor.', { time: fmtTime(c.start) }),
-    btn: `<button class="btn primary" data-a="callJoin" data-id="${c.id}">${ic('video')}${t('Join call')}</button><button class="btn" data-a="modal" data-m="call" data-id="${c.id}">${t('Details')}</button>` };
+    btn: `<button class="btn primary" data-a="callJoin" data-id="${c.id}">${ic('video')}${t('Join call')}</button><button class="btn ghost" data-a="modal" data-m="call" data-id="${c.id}">${t('Details')}</button>` };
   return n0(p, r);
 }; }
 function patientConsults(pid) { return DB.consults.filter(x => x.patientId === pid && (x.kind === 'consult' || x.shareWithPatient)).sort((a, b) => b.signedAt.localeCompare(a.signedAt)); }

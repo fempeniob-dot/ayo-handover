@@ -569,7 +569,12 @@ const DICT = {
 "Goal met: {x}": "Nakab-ot ang tumong: {x}",
 "Discharged. Therapy completed": "Nahuman na ang therapy",
 "Visit on {x} confirmed": "Nakumpirma ang bisita sa {x}",
-"{x} uploaded a document": "Nag-upload si {x} og dokumento"
+"{x} uploaded a document": "Nag-upload si {x} og dokumento",
+"Show {n} more": "Ipakita ang {n} pa",
+"Show fewer": "Ipakita ang gamay",
+"1 permission": "1 ka pagtugot",
+"{n} permissions": "{n} ka pagtugot",
+"{done} of {total} met": "{done} sa {total} nakab-ot"
 },
 "fil": {
 "10 seconds": "10 segundo",
@@ -1140,6 +1145,11 @@ const DICT = {
 "Goal met: {x}": "Naabot ang layunin: {x}",
 "Discharged. Therapy completed": "Natapos na ang therapy",
 "Visit on {x} confirmed": "Nakumpirma ang pagbisita sa {x}",
-"{x} uploaded a document": "Nag-upload si {x} ng dokumento"
+"{x} uploaded a document": "Nag-upload si {x} ng dokumento",
+"Show {n} more": "Ipakita ang {n} pa",
+"Show fewer": "Ipakita ang mas kaunti",
+"1 permission": "1 pahintulot",
+"{n} permissions": "{n} pahintulot",
+"{done} of {total} met": "{done} sa {total} naabot"
 }
 };

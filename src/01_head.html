@@ -948,6 +948,251 @@ button.chip[aria-pressed="true"]{background:var(--red-soft);border-color:var(--r
 .site-bar .small{display:inline-flex;align-items:center;gap:6px}.site-bar svg{width:14px;height:14px}
 .site-view iframe{flex:1;border:0;width:100%;background:#fff}
 @media (max-width:1100px){.ws{grid-template-columns:minmax(0,1fr)}.ws-prev{position:static}.ws-frame{height:640px}}
+
+/* ───────── Minimalist mobile UX & progressive disclosure ───────── */
+:root{
+  --bg:#F6F7F9;
+  --shadow-sm:0 1px 2px rgba(24,28,36,.03);
+}
+.btn:not(.primary):not(.ghost){border-color:var(--border);box-shadow:none}
+.btn:not(.primary):not(.ghost):hover{border-color:var(--border-strong)}
+.sos-btn{border-color:transparent;background:var(--red-soft);color:var(--red-deep);font-weight:600;padding:0 12px}
+.sos-btn:hover{background:color-mix(in srgb,var(--red-soft) 72%,var(--red) 12%)}
+:root[data-contrast="high"] .sos-btn{border-color:var(--red)}
+.section-head .btn.ghost.sm{color:var(--red-deep);padding-right:4px;font-weight:500}
+
+/* Progressive disclosure card (native <details>) */
+details.fold-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--shadow-sm);overflow:hidden}
+details.fold-card > summary{list-style:none;display:flex;align-items:center;gap:12px;padding:14px 16px;min-height:52px;cursor:pointer;user-select:none;transition:background .15s}
+details.fold-card > summary::-webkit-details-marker{display:none}
+details.fold-card > summary:hover{background:var(--surface-2)}
+details.fold-card > summary .fold-t{font-size:15px;font-weight:600;color:var(--text);flex:1;min-width:0}
+details.fold-card > summary .fold-meta{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46%}
+details.fold-card > summary::after{content:"";width:8px;height:8px;border-right:1.75px solid var(--muted);border-bottom:1.75px solid var(--muted);transform:rotate(-45deg);transition:transform .2s var(--ease);flex:none;margin-left:2px}
+details.fold-card[open] > summary::after{transform:rotate(45deg)}
+details.fold-card > .fold-body{border-top:1px solid var(--border)}
+details.fold-card > .fold-body.pad{padding:14px 16px}
+:root[data-contrast="high"] details.fold-card{border-color:var(--border-strong)}
+
+/* Compact grouped settings & hairline switches */
+.switch-list{display:flex;flex-direction:column;gap:0}
+.switch-list > .switch-row{padding:11px 0}
+.switch-list > .switch-row:first-child{padding-top:2px}
+.switch-list > .switch-row:last-child{padding-bottom:2px}
+.switch-list > .switch-row + .switch-row{border-top:1px solid var(--border)}
+.switch-list > .switch-foot{padding-top:12px;margin-top:4px;border-top:1px solid var(--border)}
+.kv.kv-compact{grid-template-columns:108px 1fr;gap:8px 12px}
+.kv.kv-compact dd{margin-bottom:0}
+
+/* Calm minimalist Patient Home & Care surfaces */
+.hero-card{padding:18px;border-radius:22px}
+.hero-card .journey{gap:10px}
+.hero-card .journey .track{gap:5px}
+.hero-card .journey .seg{height:5px}
+.hero-card .journey .labels{font-size:10.5px;gap:5px}
+.hero-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.checkin{background:var(--surface)}
+.checkin-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.checkin-foot details.disclose{flex:1;min-width:140px}
+.vitals-summary{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.vitals-summary .vsum-text{flex:1;min-width:165px}
+.balance-card{background:linear-gradient(115deg,var(--warning-soft),var(--surface) 60%)}
+.balance-row{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
+.person-row{display:flex;align-items:center;gap:12px}
+.person-quiet{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border)}
+.home-prog-row{display:flex;align-items:center;gap:14px}
+.home-chart{margin-top:10px;padding-top:10px;border-top:1px solid var(--border)}
+.home-chart summary{font-size:13px;color:var(--muted);font-weight:500}
+.ex-more{width:100%;border:0;border-top:1px solid var(--border);background:none;padding:13px 16px;font-size:14px;font-weight:500;color:var(--red-deep);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px}
+.ex-more:hover{background:var(--surface-2)}
+.family-item{display:flex;flex-direction:column;gap:8px;padding:14px 16px;border-top:1px solid var(--border)}
+.family-item:first-child{border-top:0}
+.family-actions{display:flex;align-items:center;gap:8px}
+.mini-strip{border-radius:var(--r-lg)}
+.call-meta{display:flex;align-items:center;gap:8px;flex:none}
+.vitals-dash .li .t{white-space:normal;line-height:1.35}
+
+/* Mobile-specific decluttering (375px-640px) */
+[data-device="mobile"] .h1{font-size:24px;letter-spacing:-.025em}
+[data-device="mobile"] .page-head{align-items:center;gap:12px}
+[data-device="mobile"] .page-head > .btn{width:auto}
+[data-device="mobile"] .page-head > .btn.primary{width:100%}
+[data-device="mobile"] .ptop{padding:10px 16px}
+[data-device="mobile"] .pcontent{padding:6px 16px 104px;gap:16px}
+[data-device="mobile"] .content{padding:14px 16px 28px;gap:16px}
+[data-device="mobile"] .card.pad{padding:16px}
+[data-device="mobile"] .section{gap:10px}
+[data-device="mobile"] .section-head .h3{font-size:15px}
+[data-device="mobile"] .stack{gap:12px}
+[data-device="mobile"] .p-cols{gap:16px}
+[data-device="mobile"] .hero-actions .btn.primary{flex:1}
+[data-device="mobile"] .slider input[type=range]{margin:8px 0}
+[data-device="mobile"] .slider output{min-width:40px;height:40px;font-size:18px}
+[data-device="mobile"] .slider-ticks{margin-right:52px}
+[data-device="mobile"] .stars{justify-content:space-between}
+[data-device="mobile"] .stars button{flex:1;max-width:54px;height:44px}
+[data-device="mobile"] .ex{grid-template-columns:60px 1fr auto;gap:12px;padding:12px 14px}
+[data-device="mobile"] .ex .thumb{width:60px;height:48px;border-radius:10px}
+[data-device="mobile"] .ex .thumb .play{width:18px;height:18px;right:3px;bottom:3px}
+[data-device="mobile"] .ex .thumb .play svg{width:10px;height:10px}
+[data-device="mobile"] .week-card .week-legend{display:none}
+[data-device="mobile"] .vital-tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+[data-device="mobile"] .vital{padding:10px 12px}
+[data-device="mobile"] .vital .small{min-height:0}
+[data-device="mobile"] .vital b{font-size:18px}
+[data-device="mobile"] .lang-pick button{padding:10px 8px;align-items:center;text-align:center}
+[data-device="mobile"] .lang-pick button .small{font-size:11px}
+[data-device="mobile"] .auth{padding:16px 14px}
+[data-device="mobile"] .auth-card{padding:20px 18px;border-radius:24px;gap:16px}
+[data-device="mobile"] .auth-card .brand-tile{width:46px!important;height:46px!important;border-radius:14px!important}
+[data-device="mobile"] .demo-grid{grid-template-columns:repeat(3,1fr);gap:6px}
+[data-device="mobile"] .demo-grid .role-opt{min-height:54px;padding:8px 4px;border-radius:12px;gap:4px;font-size:11px;line-height:1.2}
+[data-device="mobile"] .demo-grid .role-opt svg{width:17px;height:17px}
+[data-device="mobile"] .stats{gap:10px}
+[data-device="mobile"] .stats .stat{padding:12px 14px}
+[data-device="mobile"] .stats .stat .k{font-size:12px}
+[data-device="mobile"] .stats .stat .v{font-size:21px;margin-top:4px}
+[data-device="mobile"] .timeline li{padding-bottom:12px}
+[data-device="mobile"] .timeline li:last-child{padding-bottom:0}
+@media (max-width:560px){
+  .call-row{display:grid;grid-template-columns:40px minmax(0,1fr);gap:8px 12px;align-items:start}
+  .call-row .linkish .t,.call-row .linkish .s{white-space:normal;line-height:1.35}
+  .call-row .call-meta{grid-column:2;justify-content:space-between;flex-wrap:wrap;width:100%}
+}
+
+/* ───────── Multi-Doctor Chronological Case Story ───────── */
+.cs-wrap{display:flex;flex-direction:column;gap:16px;min-width:0;max-width:100%}
+.cs-hero{border-radius:var(--r-xl);padding:20px;display:flex;flex-direction:column;gap:16px;min-width:0;max-width:100%;background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow-sm)}
+.cs-hero-top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.cs-hero-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.cs-hero-cta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex:none}
+.cs-privacy-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:var(--red-soft);color:var(--red-deep);font-size:12px;font-weight:600}
+.cs-privacy-badge svg{width:14px;height:14px}
+
+/* Horizontal Care Team Story Circles */
+.cs-stories-box{padding-top:14px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:10px;min-width:0}
+.cs-stories-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.cs-team-lbl{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.cs-stories{display:flex;align-items:flex-start;gap:12px;overflow-x:auto;max-width:100%;padding:2px 2px 6px;scrollbar-width:none;min-width:0}
+.cs-stories::-webkit-scrollbar{display:none}
+.cs-story{flex:none;display:flex;flex-direction:column;align-items:center;gap:5px;width:78px;padding:4px 2px;border:0;background:none;cursor:pointer;color:var(--text);text-align:center;min-height:44px;border-radius:12px;transition:transform .14s var(--ease)}
+.cs-story:hover{transform:translateY(-1px)}
+.cs-story:active{transform:scale(.96)}
+.cs-story-ring{position:relative;width:54px;height:54px;border-radius:50%;padding:3px;border:2px solid var(--border-strong);display:grid;place-items:center;background:var(--surface);transition:border-color .15s,box-shadow .15s}
+.cs-story[aria-pressed="true"] .cs-story-ring{border-color:var(--red);box-shadow:0 0 0 3px var(--red-soft)}
+.cs-story-av{width:100%;height:100%;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:700;background:var(--surface-2);color:var(--text)}
+.cs-story-av.md{background:var(--info-soft);color:var(--info-text)}
+.cs-story-av.pt{background:var(--red-soft);color:var(--red-deep)}
+.cs-story-av.rn{background:var(--success-soft);color:var(--success-text)}
+.cs-story-av.ot,.cs-story-av.st{background:var(--warning-soft);color:var(--warning-text)}
+.cs-story-av.all{background:var(--red);color:#fff}
+.cs-story-av.add{background:var(--surface);color:var(--red-deep);border:1.5px dashed var(--red)}
+.cs-story-dot{position:absolute;right:0;bottom:0;width:14px;height:14px;border-radius:50%;border:2px solid var(--surface);background:var(--info)}
+.cs-story-dot.pt{background:var(--red)}
+.cs-story-dot.rn{background:var(--success)}
+.cs-story-dot.ot,.cs-story-dot.st{background:var(--warning)}
+.cs-story-name{font-size:12px;font-weight:600;line-height:1.2;max-width:76px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cs-story-sub{font-size:10.5px;color:var(--muted);line-height:1.15;max-width:76px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cs-story[aria-pressed="true"] .cs-story-name{color:var(--red-deep)}
+
+/* Filter bar + Sort */
+.cs-controls{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;min-width:0}
+.cs-filters{display:flex;align-items:center;gap:6px;overflow-x:auto;max-width:100%;padding-bottom:2px;scrollbar-width:none;min-width:0}
+.cs-filters::-webkit-scrollbar{display:none}
+.cs-filters button.chip{flex:none;min-height:44px;height:auto;padding:0 14px;font-size:13px;font-weight:500}
+.cs-filters button.chip[aria-pressed="true"]{background:var(--red);border-color:var(--red);color:#fff}
+.cs-filters button.chip[aria-pressed="true"] .cs-cnt{color:rgba(255,255,255,.9)}
+.cs-cnt{font-size:11px;color:var(--muted);font-weight:600}
+.cs-sort-btn{min-height:44px}
+
+/* Composer */
+.cs-composer{display:flex;flex-direction:column;gap:12px;min-width:0}
+.cs-comp-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.cs-mentions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.cs-mchip{min-height:36px;padding:0 10px;border-radius:999px;border:1px solid var(--border-strong);background:var(--surface-2);color:var(--text);font-size:12px;font-weight:500;cursor:pointer;transition:border-color .15s,background .15s}
+.cs-mchip:hover{border-color:var(--red);background:var(--red-soft);color:var(--red-deep)}
+.cs-comp-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.cs-post-btn{min-height:44px;border-color:var(--red);background:var(--red-soft);color:var(--red-deep);font-weight:600}
+.cs-post-btn:hover{background:color-mix(in srgb,var(--red-soft) 70%,var(--red) 14%);border-color:var(--red-deep)}
+
+/* Social-style Clinical Post Cards */
+.cs-feed{display:flex;flex-direction:column;gap:16px;min-width:0}
+.cs-card{position:relative;padding:18px 20px;display:flex;flex-direction:column;gap:12px;min-width:0;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--shadow-sm)}
+.cs-author-row{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.cs-author-left{display:flex;align-items:center;gap:12px;min-width:0;flex:1}
+.cs-author-meta{min-width:0;display:flex;flex-direction:column;gap:2px}
+.cs-author-name{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:14px;font-weight:600;color:var(--text)}
+.cs-prc-pill{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:999px;background:var(--success-soft);color:var(--success-text);font-size:11px;font-weight:600}
+.cs-prc-pill svg{width:12px;height:12px}
+.cs-author-sub{font-size:12px;color:var(--muted)}
+.cs-card-badges{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.cs-lock{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;background:var(--surface-2);border:1px solid var(--border);font-size:11.5px;font-weight:600;color:var(--muted)}
+.cs-lock svg{width:12px;height:12px}
+.cs-card-title{font-size:16px;font-weight:600;line-height:1.35;color:var(--text);overflow-wrap:anywhere}
+.cs-card-body{font-size:14px;line-height:1.58;color:var(--text);white-space:pre-wrap;overflow-wrap:anywhere}
+
+/* Structured e-Rx diff & file attachment preview */
+.cs-rx-box{display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-radius:var(--r);background:var(--red-soft);border:1px solid color-mix(in srgb,var(--red) 25%,var(--border))}
+.cs-rx-diff{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13.5px}
+.cs-rx-prev{color:var(--muted);text-decoration:line-through}
+.cs-rx-next{font-weight:700;color:var(--red-deep)}
+.cs-file-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:var(--r);background:var(--surface-2);border:1px solid var(--border);min-width:0}
+.cs-file-meta{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+.cs-file-tag{width:36px;height:36px;border-radius:10px;background:var(--red-soft);color:var(--red-deep);display:grid;place-items:center;font-size:11px;font-weight:700;flex:none}
+.cs-file-name{font-size:13px;font-weight:600;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cs-file-sub{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+
+/* Interactive Clinical Acknowledgment Bar (Reviewed, Cleared, Comment, Discuss on Call) */
+.cs-ack-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-top:10px;border-top:1px solid var(--border)}
+.cs-ack-pill{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 12px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:13px;font-weight:500;cursor:pointer;transition:background .15s,border-color .15s,color .15s,transform .12s}
+.cs-ack-pill svg{width:15px;height:15px}
+.cs-ack-pill:hover{background:var(--surface-2);border-color:var(--border-strong)}
+.cs-ack-pill:active{transform:scale(.97)}
+.cs-ack-pill[aria-pressed="true"].reviewed{background:var(--info-soft);border-color:var(--info);color:var(--info-text);font-weight:600}
+.cs-ack-pill[aria-pressed="true"].cleared{background:var(--success-soft);border-color:var(--success);color:var(--success-text);font-weight:600}
+.cs-ack-pill.discuss:hover{border-color:var(--red);background:var(--red-soft);color:var(--red-deep)}
+.cs-ack-cnt{font-size:12px;font-weight:600;color:var(--muted)}
+.cs-ack-pill[aria-pressed="true"] .cs-ack-cnt{color:inherit}
+.cs-ack-who{font-size:12px;color:var(--muted);line-height:1.4}
+
+/* Threaded clinical comments */
+.cs-thread{padding-top:10px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:8px;min-width:0}
+.cs-comment{padding:10px 12px;border-radius:var(--r);background:var(--surface-2);border:1px solid var(--border);display:flex;flex-direction:column;gap:3px;min-width:0}
+.cs-comment-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px}
+.cs-comment-body{font-size:13.5px;line-height:1.45;color:var(--text);overflow-wrap:anywhere}
+.cs-mention{font-weight:600;color:var(--red-deep);background:var(--red-soft);padding:1px 5px;border-radius:5px}
+.cs-reply-form{display:flex;align-items:center;gap:8px;min-width:0}
+.cs-reply-in{min-height:44px;height:44px;font-size:13.5px;flex:1;min-width:0}
+.cs-reply-btn{min-height:44px}
+
+.cs-preview{display:flex;flex-direction:column;gap:10px}
+.cs-preview-item{padding:10px 12px;border-radius:var(--r);background:var(--surface-2);border:1px solid var(--border);display:flex;flex-direction:column;gap:3px;min-width:0}
+
+.cs-conf-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.cs-conf-tile{padding:12px 10px;border-radius:14px;background:var(--surface-2);border:1.5px solid var(--border);display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;min-width:0}
+.cs-conf-tile.speaking{border-color:var(--success);box-shadow:0 0 0 2px var(--success-soft)}
+.cs-conf-name{font-size:13px;font-weight:600;color:var(--text);overflow-wrap:anywhere}
+.cs-conf-role{font-size:11px;color:var(--muted)}
+
+:root[data-contrast="high"] .cs-story-ring,:root[data-contrast="high"] .cs-comment,:root[data-contrast="high"] .cs-file-row,:root[data-contrast="high"] .cs-conf-tile,:root[data-contrast="high"] .cs-ack-pill{border-color:var(--border-strong)}
+:root[data-contrast="high"] .cs-post-btn{border-color:var(--red)}
+
+@media (max-width:640px){
+  .cs-hero{padding:16px}
+  .cs-hero-cta{width:100%}
+  .cs-hero-cta .btn{flex:1;min-height:44px}
+  .cs-card{padding:14px}
+  .cs-comp-foot{flex-direction:column;align-items:stretch}
+  .cs-comp-foot .btn{width:100%}
+  .cs-ack-bar{gap:6px}
+  .cs-ack-pill{padding:0 10px;font-size:12.5px}
+  .cs-reply-form{flex-wrap:wrap}
+  .cs-reply-in{min-width:140px}
+  .cs-conf-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+}
+@media (max-width:390px){
+  .cs-conf-grid{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>

@@ -22,7 +22,7 @@ function digestFor(u) {
 const DIGEST_ROWS = [['review', 'Waiting for your review', 'inbox', 'b-red'], ['flagged', 'Flagged by patient check-ins', 'activity', 'b-amber'], ['stalled', 'Not improving', 'trending-down', 'b-amber'], ['missed', 'Missed two or more visits', 'calendar-x', 'b-amber'], ['progressing', 'Progressing', 'trending-up', 'b-green'], ['discharged', 'Discharged this week', 'circle-check', 'b-grey']];
 function digestCard(u) {
   const d = digestFor(u), rows = DIGEST_ROWS.filter(([k]) => d[k].length);
-  return `<section class="card pad stack digest-card"><div class="section-head"><div><h2 class="h3">This week</h2><p class="small muted">Your referred patients at a glance. Sent by email every Monday if you turn it on.</p></div><button class="btn sm" data-a="modal" data-m="digest">${ic('mail')}Open digest</button></div>
+  return `<section class="card pad stack digest-card"><div class="section-head"><div><h2 class="h3">This week</h2><p class="small muted">Referred patients at a glance</p></div><button class="btn ghost sm" data-a="modal" data-m="digest">${ic('mail')}Open digest</button></div>
     <div class="digest-chips">${rows.length ? rows.map(([k, l, i, tone]) => `<button class="digest-chip" data-a="modal" data-m="digest" data-k="${k}"><span class="badge ${tone} nodot num">${d[k].length}</span><span>${l}</span></button>`).join('') : '<span class="small muted">Nothing new this week.</span>'}${d.hidden ? `<span class="digest-chip static"><span class="badge b-grey nodot num">${d.hidden}</span><span>Progress hidden at patient’s request</span></span>` : ''}</div></section>`;
 }
 MODALS.digest = m => {
